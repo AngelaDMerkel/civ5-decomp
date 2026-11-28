@@ -635,8 +635,16 @@ def cmd_match(args):
                     print(f"         ref +0x{off:03x} {name}: {note}")
             if res["size_note"]:
                 print(f"         {res['size_note']}")
-            if (res["status"] == "DIFF" or args.verbose) and not fp_mode:
+            if (res["status"] == "DIFF" or args.verbose) and not fp_mode and "orig_full" in res:
                 print_diff(res)
+            for chk in res.get("eh", ()):
+                if chk["state"] != "ok" or args.verbose:
+                    print(f"         {chk['label']}: {chk['state']}  {chk['detail']}")
+                if chk.get("res") and (chk["state"] == "BAD" or args.verbose):
+                    for state, off, name, note in chk["res"]["relocs"]:
+                        if state != "ok" or args.verbose:
+                            print(f"           ref +0x{off:03x} {name}: {note}")
+                    print_diff(chk["res"])
     if not args.obj and not args.only and not args.addr and not around:
         record_status(results)
     if args.status_out and not args.obj and not args.only and not args.addr:
@@ -707,9 +715,15 @@ def cmd_fingerprint(_args):
     """Write data/fingerprints.csv + .json from the game exe (see tools/fingerprint.py)."""
     import fingerprint
     from binfmt import PEImage
-    n = fingerprint.export(PEImage(GAME_EXE), config.load_functions(), CFG["target_build_hash"])
+    import eh
+    image = PEImage(GAME_EXE)
+    rows = config.load_functions()
+    n = fingerprint.export(image, rows, CFG["target_build_hash"])
     print(f"wrote {n} fingerprints to {fingerprint.CSV_PATH.relative_to(ROOT)} "
           f"(+ {fingerprint.META_PATH.relative_to(ROOT)})")
+    n = eh.export(image, [(int(r["entry"], 16), int(r["size"])) for r in rows],
+                  fingerprint.EH_PATH, CFG["target_build_hash"])
+    print(f"wrote {n} exception-handling parents to {fingerprint.EH_PATH.relative_to(ROOT)}")
     return 0
 
 

@@ -1,0 +1,1 @@
+0x006dca50 ?PushTriple_006dca50@@YAXPAUlua_State@@PBUTriple_006dca50@@@Z

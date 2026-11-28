@@ -75,7 +75,7 @@ setup ──► scope ──► queue ──► task next / agent ──► matc
 |---|---|---|
 | `c5d setup` | Finds the game (Steam libraries), checks the build hash of the exe and both DLLs, finds Ghidra, Java and the VC++ 2008 compiler, writes `config.local.json`, builds scope + queue, runs a test match | `config.local.json` |
 | `c5d analyze` | Ghidra headless import and analysis (needed for task bundles), plus function export. The shared list is `modules/exe/data/functions.csv`; maintainers refresh it from this export. | `ghidra_proj/`, `build/functions.csv` |
-| `c5d scope` | Classifies every function: game code vs import stubs, thunks, CRT (byte signatures from the compiler's static libs), ATL/MFC names, compiler EH funclets. Manual ranges go in `scope_overrides.txt`. | `build/scope.csv` |
+| `c5d scope` | Classifies every function: game code vs import stubs, thunks, CRT (byte signatures from the compiler's static libs), ATL/MFC names, compiler EH funclets (found through their parent's FuncInfo; see "Exception-handling funclets"). Manual ranges go in `scope_overrides.txt`. | `build/scope.csv` |
 | `c5d boundaries [--write]` | Finds functions Ghidra split in two (an early `ret`, then a tail reached only by a jump from the first part), and listed entries that sit inside another function's code (Ghidra misread a stretch of code; the real start may be missing, written as `new`), and adds them to `boundary_overrides.txt`. Every tool reads the function list through those fixes. | `boundary_overrides.txt` |
 | `tools/sdk_vtables.py` | Names engine functions from the SDK interface headers: finds each interface's `QueryInterface` through its GUID, then its vtable | `modules/exe/names/sdk_vtables.csv` |
 | `c5d queue` | Call graph, calling-convention guess (stack / thiscall / custom LTCG registers), call depth, LTCG clusters. Leaves first. | `build/exe/queue.csv`, `modules/exe/data/callgraph.csv` (committed) |
@@ -178,8 +178,10 @@ instead (`tools/fingerprint.py`):
 - `python tools/c5d.py [--module <id>] fingerprint` (maintainers, once per module; needs the
   binary) writes `modules/<id>/data/fingerprints.csv`: per function, a SHA-256 of its original
   bytes and of the bytes up to the next function, plus `modules/<id>/data/fingerprints.json`
-  (import and export tables). No game code: hashes can't be turned back into bytes. A module
-  takes part in CI once its fingerprints are committed.
+  (import and export tables), and `modules/<id>/data/eh.json` (each exception-handling
+  parent's FuncInfo shape, and its funclets' addresses, sizes and hashes). No game code:
+  hashes can't be turned back into bytes. A module takes part in CI once its fingerprints
+  are committed; without an `eh.json` its funclets just aren't checked.
 - `python tools/c5d.py match --fingerprints` (automatic when the exe isn't there) links as
   usual, rewrites every reference in our code to the address the original must have there
   (from the symbols files), and compares hashes. Equal hashes mean the same code and the same
@@ -191,6 +193,37 @@ instead (`tools/fingerprint.py`):
   that fails if a function in their files doesn't match; `main` also sends the results to
   the site. The per-module loops are `.github/ci/{match,report,push}_modules.sh`, which also
   run locally (`bash .github/ci/match_modules.sh full`).
+
+## Exception-handling funclets
+
+A function with `try`/`catch`, or with local objects that need destroying, compiles to
+more than its own body (`tools/eh.py`):
+
+- the function registers a handler stub in its prologue (`push -1`, `push <stub>`,
+  `mov eax, fs:[0]`, interleaved with the rest of the prologue);
+- the stub is `mov eax, <FuncInfo>` / `jmp __CxxFrameHandler3` (with a `/GS` cookie
+  check in front when the function has a cookie);
+- funclets: the unwind actions that destroy locals, and the catch blocks.
+
+FuncInfo, in `.rdata`, lists the funclets: one unwind action per state, one handler per
+catch clause. None of it can be written as source, because it all comes from the parent's
+source. So:
+
+- `c5d scope` files the funclets and stubs as `eh_funclet`, with the parent in the detail
+  column, and the queue never hands them out.
+- `c5d match` compares them when it compares the parent: FuncInfo's shape (states, what
+  each one unwinds to, try blocks, and catch clauses with their adjectives, caught type by
+  name, and where the object goes), then each funclet and the stub byte for byte, with
+  references checked the way a function's are. Funclets are paired by what they do
+  (`unwind 2`, `catch 0.1`), not by address: the linker folds identical stubs and funclets
+  across functions (one stub in the exe serves 6 parents). A parent is only `MATCH` when
+  all of that matches. The output adds an `EH table`, `EH unwind N`, `EH catch T.C` and
+  `EH stub` line for each part (all of them with `-v`), with a side-by-side diff for a
+  funclet that differs.
+- In fingerprint mode, the original side comes from `data/eh.json`.
+
+The parent's own `push <stub>` resolves to the original's stub through this pairing too,
+so it needs no symbol.
 
 ## Configuration
 
@@ -372,6 +405,14 @@ What the trial found and fixed:
   library (`msvcp90`), Lua, Miles, zlib, Steam and the game database and
   localisation code are all separate DLLs. ATL string templates are header code,
   so they stay in scope.
+- **Exception handling (2026 build):** only 40 functions register a C++ EH handler
+  (25 stubs after folding, plus 2 `/GS` ones in the CRT), with 36 funclets between them.
+  Nearly all are TBB and C++ library code around `0x401000–0x408000`, plus a few at
+  `0x489ad0`, `0x799e60` and `0x7de310–0x7df7f0`. The stubs and most funclets sit at
+  `0x927700–0x9279c9`; the other 15 funclets are next to their parents' code. All of it
+  comes before the last import stub, so in this build the `eh_tail` rule (everything after
+  that stub) doesn't catch funclets. It catches what look like compiler-generated atexit
+  destructors.
 - **SDK names:** the GUID → `QueryInterface` → vtable method gives 390 functions
   their real interface names (`CvEngineUtilityImpl::*` via `ICvEngineUtility4` at
   `0x9ea718`, and `CvUserInterfaceImpl::*` via `ICvUserInterface2` at `0xa04240`).

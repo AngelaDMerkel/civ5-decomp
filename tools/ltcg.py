@@ -148,13 +148,18 @@ def our_extent(test_img, lmap, our_va, orig_size):
     return orig_size
 
 
-def make_resolver(name, our_va, extent, orig_va, test_img, orig_img, lmap, syms, obj_refs):
+def make_resolver(name, our_va, extent, orig_va, test_img, orig_img, lmap, syms, obj_refs, extra=None):
     """Returns resolve(value, off=None): an absolute address in our linked DLL ->
-    (label, the address it must have in the original exe, or None if unknown)."""
+    (label, the address it must have in the original exe, or None if unknown).
+    `extra` ({our address: (label, original address)}) is consulted first: the
+    function's exception-handler stub, which no symbol file names."""
     imports_t = test_img.imports()
     orig_iat_by_name = {v: k for k, v in orig_img.imports().items()}
+    extra = extra or {}
 
     def resolve(value, off=None):
+        if value in extra:
+            return extra[value]
         if value in imports_t:
             imp = imports_t[value]
             return imp, orig_iat_by_name.get(imp)
@@ -179,8 +184,93 @@ def make_resolver(name, our_va, extent, orig_va, test_img, orig_img, lmap, syms,
     return resolve
 
 
-def compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=None):
-    """Compare one function. Returns a result dict like the obj-mode matcher.
+def ref_notes(ours, orig, our_va, orig_va, test_relocs, resolve):
+    """Check every reference in `ours` (absolute ones from base relocations, and relative
+    branches leaving the code) against the bytes the original has there. Returns
+    (masked byte offsets, notes [(state, offset, label, note)])."""
+    masked, notes = set(), []
+
+    # absolute references (base relocations)
+    for off in range(len(ours) - 3):
+        if our_va + off in test_relocs:
+            masked.update(range(off, off + 4))
+            val = int.from_bytes(ours[off:off + 4], "little")
+            label, expected = resolve(val, off)
+            actual = int.from_bytes(orig[off:off + 4], "little") if off + 4 <= len(orig) else None
+            if expected is None:
+                notes.append(("?", off, label, f"unknown in original; original has 0x{actual or 0:08x}"))
+            elif expected == actual:
+                notes.append(("ok", off, label, f"0x{actual:08x}"))
+            else:
+                notes.append(("BAD", off, label, f"expected 0x{expected:08x}, original has 0x{actual or 0:08x}"))
+
+    # relative branches leaving the function
+    oi = {i.address - orig_va: i for i in _disasm(orig, orig_va)}
+    for ins in _disasm(ours, our_va):
+        bi = _branch_imm(ins)
+        if not bi:
+            continue
+        imm_off, imm_size, target = bi
+        if our_va <= target < our_va + len(ours):
+            continue                               # internal jump: bytes must match as-is
+        off = ins.address - our_va
+        masked.update(range(off + imm_off, off + imm_off + imm_size))
+        label, expected = resolve(target)
+        o = oi.get(off)
+        obi = _branch_imm(o) if o is not None else None
+        actual = obi[2] if obi else None
+        if expected is None:
+            notes.append(("?", off, label, f"unknown in original; original goes to "
+                          + (f"0x{actual:08x}" if actual is not None else "?")))
+        elif expected == actual:
+            notes.append(("ok", off, label, f"0x{actual:08x}"))
+        else:
+            notes.append(("BAD", off, label, "expected 0x%08x, original goes to %s"
+                          % (expected, f"0x{actual:08x}" if actual is not None else "?")))
+    return masked, notes
+
+
+def rewrite_refs(code, our_va, orig_va, relocs_t, resolve, internal_len=None):
+    """Fingerprint mode: `code` with every reference rewritten to what the original must
+    hold there if the reference is right. Branches below `internal_len` (default: the
+    code) stay inside it. Returns (bytes, notes)."""
+    internal_len = len(code) if internal_len is None else internal_len
+    out = bytearray(code)
+    notes = []
+
+    # absolute references (base relocations)
+    for off in range(len(code) - 3):
+        if our_va + off in relocs_t:
+            label, expected = resolve(int.from_bytes(code[off:off + 4], "little"), off)
+            if expected is None:
+                notes.append(("?", off, label, "unknown in original"))
+            else:
+                out[off:off + 4] = (expected & 0xFFFFFFFF).to_bytes(4, "little")
+                notes.append(("ok", off, label, f"0x{expected:08x}"))
+
+    # relative branches leaving the function
+    for ins in _disasm(code, our_va):
+        bi = _branch_imm(ins)
+        if not bi:
+            continue
+        imm_off, imm_size, target = bi
+        if our_va <= target < our_va + internal_len:
+            continue
+        off = ins.address - our_va
+        label, expected = resolve(target)
+        if expected is None:
+            notes.append(("?", off, label, "unknown in original"))
+            continue
+        disp = expected - (orig_va + off + ins.size)
+        if imm_size == 1 and not -128 <= disp <= 127:
+            notes.append(("BAD", off, label, f"short jump can't reach 0x{expected:08x} from the original"))
+            continue
+        out[off + imm_off:off + imm_off + imm_size] = (disp & ((1 << (8 * imm_size)) - 1)).to_bytes(imm_size, "little")
+        notes.append(("ok", off, label, f"0x{expected:08x}"))
+    return bytes(out), notes
+
+def _compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=None, extra=None):
+    """Compare one function's own code (compare() adds its EH funclets). Returns a result dict like the obj-mode matcher.
 
     obj_refs: {offset: (symbol, addend)} from the plain (non-/GL) compile of the
     same function; used to name references the LTCG map cannot (file statics).
@@ -232,47 +322,11 @@ def compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=N
 
     test_relocs = test_img.base_relocs()
     resolve = make_resolver(name, our_va, max(our_len, len(ours)), orig_va,
-                            test_img, orig_img, lmap, syms, obj_refs)
+                            test_img, orig_img, lmap, syms, obj_refs, extra)
 
-    masked, notes = set(), ([table_note] if table_note else [])
-
-    # absolute references (base relocations)
-    for off in range(len(ours) - 3):
-        if our_va + off in test_relocs:
-            masked.update(range(off, off + 4))
-            val = int.from_bytes(ours[off:off + 4], "little")
-            label, expected = resolve(val, off)
-            actual = int.from_bytes(orig[off:off + 4], "little") if off + 4 <= len(orig) else None
-            if expected is None:
-                notes.append(("?", off, label, f"unknown in original; original has 0x{actual or 0:08x}"))
-            elif expected == actual:
-                notes.append(("ok", off, label, f"0x{actual:08x}"))
-            else:
-                notes.append(("BAD", off, label, f"expected 0x{expected:08x}, original has 0x{actual or 0:08x}"))
-
-    # relative branches leaving the function
-    oi = {i.address - orig_va: i for i in _disasm(orig, orig_va)}
-    for ins in _disasm(ours, our_va):
-        bi = _branch_imm(ins)
-        if not bi:
-            continue
-        imm_off, imm_size, target = bi
-        if our_va <= target < our_va + len(ours):
-            continue                               # internal jump: bytes must match as-is
-        off = ins.address - our_va
-        masked.update(range(off + imm_off, off + imm_off + imm_size))
-        label, expected = resolve(target)
-        o = oi.get(off)
-        obi = _branch_imm(o) if o is not None else None
-        actual = obi[2] if obi else None
-        if expected is None:
-            notes.append(("?", off, label, f"unknown in original; original goes to "
-                          + (f"0x{actual:08x}" if actual is not None else "?")))
-        elif expected == actual:
-            notes.append(("ok", off, label, f"0x{actual:08x}"))
-        else:
-            notes.append(("BAD", off, label, "expected 0x%08x, original goes to %s"
-                          % (expected, f"0x{actual:08x}" if actual is not None else "?")))
+    masked, notes = ref_notes(ours, orig, our_va, orig_va, test_relocs, resolve)
+    if table_note:
+        notes.insert(0, table_note)
 
     n = min(len(ours), len(orig))
     byte_diffs = [i for i in range(n) if i not in masked and ours[i] != orig[i]]
@@ -291,8 +345,8 @@ def compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=N
             "masked": {m for m in masked if not any(b <= m < b + 4 for b in bad_offs)}}
 
 
-def compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None):
-    """compare() without the exe: `fp` is a fingerprint.FingerprintImage.
+def _compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None, extra=None):
+    """_compare() without the exe: `fp` is a fingerprint.FingerprintImage.
 
     Every reference in our function is rewritten to the value the original must
     hold there if the reference is right (absolute: the target's address; relative
@@ -337,39 +391,9 @@ def compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None):
                 "size_note": f"size differs: ours {len(code)} bytes, original {orig_size} bytes"}
 
     resolve = make_resolver(name, our_va, max(our_len, len(ours)), orig_va,
-                            test_img, fp, lmap, syms, obj_refs)
-    out = bytearray(code)
-    notes = []
-
-    # absolute references (base relocations)
-    for off in range(len(code) - 3):
-        if our_va + off in relocs_t:
-            label, expected = resolve(int.from_bytes(code[off:off + 4], "little"), off)
-            if expected is None:
-                notes.append(("?", off, label, "unknown in original"))
-            else:
-                out[off:off + 4] = (expected & 0xFFFFFFFF).to_bytes(4, "little")
-                notes.append(("ok", off, label, f"0x{expected:08x}"))
-
-    # relative branches leaving the function
-    for ins in _disasm(code, our_va):
-        bi = _branch_imm(ins)
-        if not bi:
-            continue
-        imm_off, imm_size, target = bi
-        if our_va <= target < our_va + len(ours):
-            continue
-        off = ins.address - our_va
-        label, expected = resolve(target)
-        if expected is None:
-            notes.append(("?", off, label, "unknown in original"))
-            continue
-        disp = expected - (orig_va + off + ins.size)
-        if imm_size == 1 and not -128 <= disp <= 127:
-            notes.append(("BAD", off, label, f"short jump can't reach 0x{expected:08x} from the original"))
-            continue
-        out[off + imm_off:off + imm_off + imm_size] = (disp & ((1 << (8 * imm_size)) - 1)).to_bytes(imm_size, "little")
-        notes.append(("ok", off, label, f"0x{expected:08x}"))
+                            test_img, fp, lmap, syms, obj_refs, extra)
+    out, notes = rewrite_refs(code, our_va, orig_va, relocs_t, resolve, len(ours))
+    out = bytearray(out)
 
     if any(s == "?" for s, *_ in notes):
         return {"status": "UNVERIFIED", "va": orig_va, "ours": ours, "relocs": notes, "size_note": "",
@@ -396,3 +420,58 @@ def compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None):
                       f"{len(tail)} bytes after code " + ("identical" if same else "differ")))
     return {"status": "MATCH" if same else "DIFF", "va": orig_va, "ours": ours,
             "relocs": notes, "size_note": ""}
+
+
+def compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=None):
+    """Compare one function, and its exception-handling funclets with it (tools/eh.py).
+    Returns a result dict like the obj-mode matcher, plus "eh": the funclet checks."""
+    import eh
+    head = eh._try_read(orig_img.read, orig_va, min(max(orig_size, 6), eh.PROLOGUE_SCAN))
+    orig = eh.parent_model(orig_img.read, orig_img.imports(), orig_va, head or b"", eh.orig_bound())
+    if orig is not None:
+        orig["import_stubs"] = eh.orig_import_stubs(orig_img, orig)
+    ours = _our_eh(name, test_img, lmap)
+    res = _compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs,
+                   eh.stub_refs(orig, ours))
+    return _with_eh(name, res, orig, ours, orig_img, orig_va, orig_size, test_img, lmap, syms, False)
+
+
+def compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None):
+    """compare() without the exe: `fp` is a fingerprint.FingerprintImage (see _compare_fp);
+    the funclets are checked against data/eh.json."""
+    import eh
+    if getattr(fp, "eh", None) is None:     # no eh.json for this module: funclets unchecked
+        return _compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs)
+    orig = fp.eh["parents"].get(orig_va)
+    if orig is not None:
+        orig = dict(orig, import_stubs=fp.eh["import_stubs"])
+    ours = _our_eh(name, test_img, lmap)
+    res = _compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs, eh.stub_refs(orig, ours))
+    entry = fp.funcs.get(orig_va)
+    orig_size = entry[0] if entry else 0
+    return _with_eh(name, res, orig, ours, fp, orig_va, orig_size, test_img, lmap, syms, True)
+
+
+def _our_eh(name, test_img, lmap):
+    """The EH side of our copy of `name` (tools/eh.py parent_model), or None."""
+    import eh
+    our_va = lmap.by_name.get(name)
+    if our_va is None:
+        return None
+    nxt = lmap.next_after(our_va)               # don't read into the next function's prologue
+    n = min(eh.PROLOGUE_SCAN, nxt - our_va) if nxt else eh.PROLOGUE_SCAN
+    head = eh._try_read(test_img.read, our_va, n)
+    return eh.parent_model(test_img.read, test_img.imports(), our_va, head or b"", lmap.next_after)
+
+
+def _with_eh(name, res, orig, ours, orig_img, orig_va, orig_size, test_img, lmap, syms, fp_mode):
+    import eh
+    if res["status"] == "ERROR":
+        return res
+    our_va = lmap.by_name.get(name)
+    ours_len = len(res.get("ours") or b"")
+    checks = eh.check(orig, ours, test_img, lmap, syms, orig_img, fp_mode,
+                      (our_va, ours_len), (orig_va, orig_size))
+    res["eh"] = checks
+    res["status"] = eh.merge_status(res["status"], checks, fp_mode)
+    return res

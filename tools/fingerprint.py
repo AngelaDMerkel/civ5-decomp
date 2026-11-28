@@ -5,6 +5,8 @@
     data/fingerprints.csv   address, size, code hash, extent length, extent hash
     data/fingerprints.json  image base, build hash (setup_env.build_hash), the import table (IAT slot -> name)
                             and the export table (name -> address)
+    data/eh.json            exception-handling funclets by parent function: FuncInfo's shape and
+                            each funclet's address, size and hash (tools/eh.py)
 
 A hash is SHA-256 over the function's original bytes (salted with its address,
 truncated to 128 bits). The extent covers the code plus everything up to the next
@@ -27,6 +29,7 @@ import config  # noqa: E402  (tools/ is on sys.path wherever these run)
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = config.module().data / "fingerprints.csv"
 META_PATH = config.module().data / "fingerprints.json"
+EH_PATH = config.module().data / "eh.json"         # EH funclets by parent (tools/eh.py)
 MAX_EXTENT = 4096          # switch tables live right after the code; cap the hashed tail
 SALT = b"c5d-fp1"
 
@@ -89,7 +92,7 @@ class FingerprintImage:
 
     is_fingerprint = True
 
-    def __init__(self, csv_path=CSV_PATH, meta_path=META_PATH):
+    def __init__(self, csv_path=CSV_PATH, meta_path=META_PATH, eh_path=EH_PATH):
         if not Path(csv_path).exists():
             raise FileNotFoundError(f"{csv_path} not found; run `c5d fingerprint` on a machine with the game")
         meta = json.loads(Path(meta_path).read_text(encoding="utf-8"))
@@ -97,6 +100,10 @@ class FingerprintImage:
         self.image_base = int(meta["image_base"], 16)
         self._imports = {int(k, 16): v for k, v in meta["imports"].items()}
         self._exports = {k: int(v, 16) for k, v in meta["exports"].items()}
+        import eh
+        self.eh = eh.load(eh_path)         # None: this module's funclets aren't checked yet
+        if self.eh is not None and self.eh.get("build_hash") != self.build_hash:
+            raise ValueError(f"{eh_path} was made from a different build than {meta_path}")
         self.funcs = {}
         with open(csv_path, newline="") as fh:
             for r in csv.DictReader(fh):
