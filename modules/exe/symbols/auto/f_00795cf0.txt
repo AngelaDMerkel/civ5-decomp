@@ -1,0 +1,2 @@
+0x00795cf0 ??$_Uninit_copy@PAUNamedText_00795cf0@@PAU1@V?$allocator@UNamedText_00795cf0@@@std@@@std@@YAPAUNamedText_00795cf0@@PAU1@00AAV?$allocator@UNamedText_00795cf0@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0x00939600 __imp__strcpy_s

@@ -1,0 +1,5 @@
+0x0047b0c0 ??$ParseValue@_N@@YG_NAA_NPBDH@Z
+0x00939588 __imp_??0?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@QAE@H@Z
+0x00939570 __imp_?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBDH@Z
+0x0093956c __imp_??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AA_N@Z
+0x009395dc __imp_??_D?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@QAEXXZ

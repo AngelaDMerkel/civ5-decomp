@@ -1,0 +1,4 @@
+0x007b7100 ?GetStringResourceImage_007b7100@@YAPBUStringResourceImage_007b7100@@PAUHINSTANCE__@@PAUHRSRC__@@I@Z
+0x00939320 __imp__LoadResource@8
+0x00939324 __imp__LockResource@4
+0x00939328 __imp__SizeofResource@8

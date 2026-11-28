@@ -314,7 +314,37 @@ def flags_for(src, base):
     return flags
 
 
+def uses_gl(src):
+    """False when the file's `// c5d-cflags:` line has `-/GL`: the LTCG build then
+    compiles it without /GL, so its code is fixed at compile time, as for the
+    original's objects that were not built with /GL (the Rich header counts them:
+    most of the exe's C++ objects and all of the db DLL's)."""
+    try:
+        head = Path(src).read_text(errors="replace").splitlines()[:40]
+    except OSError:
+        return True
+    for line in head:
+        if "c5d-cflags:" in line and "-/GL" in line.split("c5d-cflags:", 1)[1].split():
+            return False
+    return True
+
+
 OBJ_CACHE = config.BUILD_ROOT / "objcache"   # shared by all workers and modules; see tools/objcache.py
+PCH_ROOT = config.BUILD_ROOT / "pch"         # precompiled headers by header list + flags; see tools/pch.py
+
+
+def pch_apply(src, flags):
+    """Add the PCH flags for a file with a `// c5d-pch:` line, building the PCH on first
+    use. Returns (flags, PCH object to link or None)."""
+    import pch
+    if not pch.headers_for(src):
+        return list(flags), None
+    import objcache
+    try:
+        return pch.apply(src, flags, PCH_ROOT, MSVC_CL, config.tool_cmd, msvc_env(),
+                         config.winpath, objcache.headers_digest(str(ROOT)))
+    except RuntimeError as e:
+        sys.exit(str(e))
 
 
 def disasm(code, va):
@@ -434,7 +464,8 @@ def compile_all(sources, flags):
     sources = list(sources)
     try:
         objs = objcache.compile_many(OBJ_CACHE, ROOT, config.tool_cmd, MSVC_CL,
-                                     [([*flags_for(s, CFG["cflags"]), *flags], s) for s in sources],
+                                     [(pch_apply(s, [*flags_for(s, CFG["cflags"]), *flags])[0], s)
+                                      for s in sources],
                                      msvc_env(), config.winpath)
     except RuntimeError as e:
         sys.exit(str(e))
@@ -1211,6 +1242,13 @@ class LinkCtx:
 
     def flags_for(self, src):
         return flags_for(src, self.cflags)
+
+    def gl_flags(self, src):
+        return ["/GL"] if uses_gl(src) else []
+
+    def pch(self, src, flags):
+        """(flags, PCH object or None) for a file with a `// c5d-pch:` line (tools/pch.py)."""
+        return pch_apply(src, flags)
 
 
 def cmd_build(args):

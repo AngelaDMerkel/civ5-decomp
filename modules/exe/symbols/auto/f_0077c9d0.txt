@@ -1,0 +1,8 @@
+0x0077c9d0 ?FindThreadKey_0077c9d0@@YAXPAUlua_State@@0@Z
+0x00889576 _lua_settop
+0x00889582 _lua_getfield
+0x00889594 _lua_remove
+0x008895b8 _lua_pushnil
+0x0088963c _lua_next
+0x008896a8 _lua_tothread
+0x009a246c ??_C@_07CMIGFCHA@Threads?$AA@

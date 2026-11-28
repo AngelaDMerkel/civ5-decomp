@@ -14,8 +14,8 @@
 <header class="topbar"><div class="wrap">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>civ5<b>decomp</b></a>
   <nav class="sections" aria-label="Report sections">
-    <a href="#stat">Stat</a><a href="#board">Board</a><a href="#trend">Trend</a><a href="#squad">Squad</a>
-    <a href="#map">Map</a><a href="#log">Log</a>
+    <a href="#stat">Stat</a><a href="#board">Board</a><a href="#trend">Trend</a><a href="#map">Map</a>
+    <a href="#squad">Squad</a><a href="#log">Log</a>
   </nav>
   <nav class="pages" aria-label="Pages"><a href="/how">How</a><a href="/legal">Legal</a><a href="/account">Account</a></nav>
   <div class="build-switch" id="build-switch" role="group" aria-label="Exe build to show" hidden></div>
@@ -42,7 +42,7 @@
   </div>
 
   <section class="block" id="board">
-    <div class="block-head"><span class="tag">Board</span><h2>Leaderboard</h2></div>
+    <div class="block-head"><h2>Leaderboard</h2></div>
     <div class="panel table-wrap">
       <table id="board-table">
         <thead><tr><th>#</th><th data-k="who" class="sortable">Contributor</th>
@@ -55,7 +55,7 @@
   </section>
 
   <section class="block" id="trend">
-    <div class="block-head"><span class="tag">Trend</span><h2>Day by day</h2></div>
+    <div class="block-head"><h2>Day by day</h2></div>
     <div class="grid two">
       <div class="panel"><h3>Bytes matched, cumulative</h3><svg class="chart" id="ch-bytes" viewBox="0 0 520 220" role="img" aria-label="Cumulative bytes matched"></svg></div>
       <div class="panel"><h3>Functions matched, cumulative</h3><svg class="chart" id="ch-fns" viewBox="0 0 520 220" role="img" aria-label="Cumulative functions matched"></svg></div>
@@ -65,8 +65,18 @@
       <div class="legend" id="lg-daily"></div></div>
   </section>
 
+  <section class="block" id="map">
+    <div class="block-head"><h2>What is left</h2></div>
+    <div class="panel">
+      <div id="mods-left"></div>
+      <div class="filter" id="tier-filter" role="group" aria-label="Show size tiers for"></div>
+      <div id="tiers"></div>
+      <div class="legend"><span><i class="swatch k-matched"></i>Matched</span><span><i class="swatch k-open"></i>Tried, still open</span><span><i class="swatch k-untried"></i>Never tried</span></div>
+    </div>
+  </section>
+
   <section class="block" id="squad">
-    <div class="block-head"><span class="tag">Squad</span><h2>Who wrote it</h2></div>
+    <div class="block-head"><h2>Who wrote it</h2></div>
     <div class="panel"><h3>Bytes matched by model or tool (KB)</h3>
       <svg class="chart" id="ch-squad" viewBox="0 0 1060 200" role="img" aria-label="Bytes matched by model"></svg></div>
     <div class="grid three mt">
@@ -81,18 +91,8 @@
       <thead><tr><th>Date</th><th class="num">Functions kept</th><th class="num">KB</th><th class="num">Rejected</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <section class="block" id="map">
-    <div class="block-head"><span class="tag">Map</span><h2>What is left</h2></div>
-    <div class="panel">
-      <div id="mods-left"></div>
-      <div class="filter" id="tier-filter" role="group" aria-label="Show size tiers for"></div>
-      <div id="tiers"></div>
-      <div class="legend"><span><i class="swatch k-matched"></i>Matched</span><span><i class="swatch k-open"></i>Tried, still open</span><span><i class="swatch k-untried"></i>Never tried</span></div>
-    </div>
-  </section>
-
   <section class="block" id="log">
-    <div class="block-head"><span class="tag">Log</span><h2>Milestones</h2></div>
+    <div class="block-head"><h2>Milestones</h2></div>
     <div class="panel"><ol class="log" id="log-list"></ol></div>
   </section>
 </main>

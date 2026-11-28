@@ -4,9 +4,11 @@ The original exe was built with /GL + /LTCG, so the code for a function is
 only final after linking: the linker may give internal functions custom
 register calling conventions, inline across files, and so on.
 
-This mode compiles every source with /GL, links them all together with
-/LTCG into a throwaway DLL (missing functions/globals become generated
-placeholders), and compares each function in that DLL with the original.
+This mode compiles every source with /GL (except files whose c5d-cflags line
+has -/GL: much of the original was built without it, and those objects keep
+their compile-time code), links them all together with /LTCG into a
+throwaway DLL (missing functions/globals become generated placeholders), and
+compares each function in that DLL with the original.
 Call/jump targets and absolute addresses are resolved through the linker
 map file and import tables and checked against symbols.txt.
 """
@@ -58,9 +60,14 @@ def build(ctx, sources, include_syms):
     out = ctx.build / "ltcg"
     out.mkdir(parents=True, exist_ok=True)
     import objcache
-    objs = objcache.compile_many(ctx.objcache, ctx.root, ctx.tool, ctx.cl,
-                                 [([*ctx.flags_for(src), "/GL"], src) for src in sources],
-                                 ctx.env, ctx.wp)
+    jobs, pch_objs = [], []
+    for src in sources:
+        flags, pch_obj = ctx.pch(src, [*ctx.flags_for(src), *ctx.gl_flags(src)])
+        jobs.append((flags, src))
+        if pch_obj is not None and pch_obj not in pch_objs:
+            pch_objs.append(pch_obj)        # a /GL PCH's object must be linked (LNK2011)
+    objs = objcache.compile_many(ctx.objcache, ctx.root, ctx.tool, ctx.cl, jobs, ctx.env, ctx.wp)
+    objs = [*objs, *pch_objs]
 
     dll, mapf = out / "test.dll", out / "test.map"
     base = [*ctx.tool(ctx.link), "/nologo", "/DLL", "/NOENTRY", "/LTCG", "/OPT:REF", "/OPT:ICF",

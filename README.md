@@ -281,7 +281,42 @@ the first 40 lines of a source file to change its flags:
 ```cpp
 // c5d-cflags: -/arch:SSE2 -/fp:fast      (remove flags)
 // c5d-cflags: +/Od                       (add flags)
+// c5d-cflags: -/GL                       (no link-time code generation for this file)
 ```
+
+**`-/GL`: files the original compiled without `/GL`.** The match build compiles every file
+with `/GL` and links with `/LTCG`, but much of the original wasn't built that way. The
+binaries' Rich headers count the objects by compiler: the exe has 324 LTCG C++ objects
+against 444 plain ones (plus 349 built with VS2005), and the db DLL has no LTCG objects
+at all. In a plain object the code is final at compile time, so LTCG can't realign its
+stack, give its callees register conventions, or inline across files. With `-/GL`, the
+file goes into the same `/LTCG` link without `/GL` and keeps its compile-time code.
+
+Reach for it when a function matches in `--obj` mode but not in the default mode, and the
+LTCG diff shows one of those effects: an extra `and esp, -8`, a callee's argument moved
+into a register, or a call into another file inlined. In the db module, try it first.
+Checked on `db:0x10004510` (`SetSavePoint`) and exe `0x007680b0`: both match with it and
+didn't without it, and the full builds lose no other match.
+
+**`// c5d-pch:`: files compiled through a precompiled header.** In the original, most calls
+to the C++ library's small members (`std::string::c_str` and `size`, the streams' `rdbuf`
+and `fail`, ...) go to msvcp90's exported copies instead of being inlined: the exe calls
+`c_str` through its import at 264 sites. Our compiler inlines them under every `/O` and
+`/Ob` setting. VC++ 2008 calls them instead when their headers come from a precompiled
+header, while it still inlines everything else and optimizes as usual. Firaxis built
+through PCHs, so name the library headers the file's PCH should hold:
+
+```cpp
+// c5d-cflags: -/GL
+// c5d-pch: stdio.h string
+```
+
+The matcher builds the PCH once per header list and flag set (`build/pch/`), then compiles
+the file with `/FI` + `/Yu`. Combine it with `-/GL`: under `/GL`, link-time code generation
+sees the bodies and inlines them anyway. Reach for it when the original calls
+`msvcp90.dll!?c_str@...` (or `size`, `rdbuf`, `fail`, ...) through its import and our build
+inlines it. Checked on `db:0x10002420` (a string hash that calls `size` and `operator[]`
+through the imports): it matches only this way.
 
 ### Fake matches (`c5d-review`)
 
@@ -388,20 +423,19 @@ What the trial found and fixed:
   change inside the function fixes this. Release such tasks rather than forcing them.
   Seen on `0x0074b3b0` (removed) and the `atexit` initializer `0x009c4640` (released).
   Like the register-choice problem, it may resolve as more of the surrounding code is
-  decompiled. Microsoft doesn't document the exact rule. It also goes the other way: the
+  decompiled. Microsoft doesn't document the exact rule. When the original has *no*
+  realignment and ours does, the function probably came from a plain (non-`/GL`) object:
+  try `// c5d-cflags: -/GL` (see Per-file compiler flags). It also goes the other way: the
   db's `stringstream` parse helpers (`db:0x100086e0`, `0x10008760`, `0x100087e0`) match
   in `--obj` mode, but our LTCG link adds a realignment that the original lacks.
-- **Open problem: LTCG and `_Raise_handler`.** With exceptions off (`-/EHsc`), a
-  library throw expands to the inline `stdext::exception::_Raise()`, which checks
-  `std::_Raise_handler` and then calls it. The original compares the handler in memory and
-  then loads it again (`cmp dword ptr [eax], 0` / `je` / `mov eax, [eax]`). Our LTCG link
-  loads it once into a register and tests that. Nothing else differs, and the same
-  source gives `MATCH?` in `--obj` mode, so the source is right. `/O1`, `/Os`, `/Ob0`,
-  `-/arch:SSE2` and `-/fp:fast` don't help. This blocks every out-of-line library
-  function that can throw: `std::_Allocate` (`db:0x10001c60`, `0x10001da0`) and
-  `std::list<T>::_Incsize` (`db:0x10002f50`, `0x10003020`, `0x1000cac0`, `0x100726a0`).
-  To spot one, look for `_Raise_handler` and `_Throw` in the task's references. Release
-  such tasks rather than forcing them.
+- **Solved: LTCG and `_Raise_handler`.** With exceptions off (`-/EHsc`), a library throw
+  expands to the inline `stdext::exception::_Raise()`, which checks `std::_Raise_handler`
+  and then calls it. The original compares the handler in memory and then loads it again
+  (`cmp dword ptr [eax], 0` / `je` / `mov eax, [eax]`), while an LTCG link loads it once
+  into a register. The original's code here wasn't built with `/GL`: add `-/GL` to the
+  file's `c5d-cflags` (see Per-file compiler flags). `std::_Allocate` at `db:0x10001c60`
+  matches that way. The same applies to `db:0x10001da0` and the `std::list<T>::_Incsize`
+  copies (`db:0x10002f50`, `0x10003020`, `0x1000cac0`, `0x100726a0`).
 
 ## Phases
 

@@ -163,6 +163,12 @@ printed. If you run an agent another way, pass `--tokens-in/--tokens-out/--token
 Tips:
 - Most code uses `/arch:SSE2 /fp:fast`. If a function only matches with other settings, add a
   `// c5d-cflags: -/arch:SSE2` line near the top of the file (see README).
+- If a function matches with `--obj` but not in the default (LTCG) mode, it was probably
+  compiled without `/GL` in the original: add `-/GL` to its `c5d-cflags` line. In the db
+  module, which has no LTCG objects at all, try this first (see README, Per-file compiler flags).
+- If the original calls a small C++ library member through msvcp90 (`c_str`, `size`, `rdbuf`,
+  `fail`, ...) and our build inlines it, the file was compiled through a precompiled header:
+  add `// c5d-pch: string` (or whichever library headers it uses) together with `-/GL`.
 - When only registers or instruction order differ, try a different parameter count first
   (callees often take more arguments than the code touches), then the return type, then
   `c5d-cflags` such as `+/Oy-` (frame pointers) or `+/hotpatch`.

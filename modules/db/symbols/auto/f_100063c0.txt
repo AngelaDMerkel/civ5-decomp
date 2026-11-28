@@ -1,0 +1,11 @@
+0x100063c0 ?Load@DatabaseFile_100063c0@@QAE_NPAVConnection@Database@@@Z
+0x10001380 ?GetField0@Host_10001380@@QBEHXZ
+0x100028e0 ?LogError@Connection@Database@@QBEXPBD@Z
+0x1005ac40 _sqlite3_open
+0x100501d0 _sqlite3_backup_init
+0x100502f0 _sqlite3_backup_step
+0x100584d0 _sqlite3_backup_finish
+0x10036900 _sqlite3_errcode
+0x1005a7f0 _sqlite3_close
+0x100789ac ??_C@_04GHJNJNPO@main?$AA@
+0x10078974 ??_C@_0BJ@NBKCFPP@Failed?5to?5Load?5database?4?$AA@

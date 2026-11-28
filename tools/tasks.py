@@ -61,6 +61,14 @@ RULES = """\
   Calls to functions that use custom register conventions (marked below) only
   match when the callee is decompiled too; if that's the only difference, stop
   and say so.
+- If it matches with `--obj` but not in LTCG mode (an extra `and esp, -8`, a
+  callee's argument in a register, a call inlined from another file), the
+  original was compiled without /GL: add `-/GL` to the `c5d-cflags` line.
+  Much of the exe and all of the db DLL was built that way.
+- If the original calls a small C++ library member through its msvcp90 import
+  (`c_str`, `size`, `rdbuf`, `fail`, ...) where we inline it, the file was
+  compiled through a precompiled header: add a line `// c5d-pch: string` (the
+  library headers it needs) and `-/GL` (see README, Per-file compiler flags).
 - Fake matches: if the bytes only match through a trick the original source
   surely didn't use (`volatile` to pin instruction order, an array standing in
   for a vtable or class, `#pragma`, inline asm), first try `c5d-cflags`

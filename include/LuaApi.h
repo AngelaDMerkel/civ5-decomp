@@ -60,4 +60,6 @@ unsigned int lua_objlen(lua_State* L, int idx);
 int luaL_checkinteger(lua_State* L, int numArg);
 const char* lua_pushfstring(lua_State* L, const char* fmt, ...);
 void* lua_touserdata(lua_State* L, int idx);
+int lua_next(lua_State* L, int idx);
+lua_State* lua_tothread(lua_State* L, int idx);
 }
