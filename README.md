@@ -388,7 +388,20 @@ What the trial found and fixed:
   change inside the function fixes this. Release such tasks rather than forcing them.
   Seen on `0x0074b3b0` (removed) and the `atexit` initializer `0x009c4640` (released).
   Like the register-choice problem, it may resolve as more of the surrounding code is
-  decompiled. Microsoft doesn't document the exact rule.
+  decompiled. Microsoft doesn't document the exact rule. It also goes the other way: the
+  db's `stringstream` parse helpers (`db:0x100086e0`, `0x10008760`, `0x100087e0`) match
+  in `--obj` mode, but our LTCG link adds a realignment that the original lacks.
+- **Open problem: LTCG and `_Raise_handler`.** With exceptions off (`-/EHsc`), a
+  library throw expands to the inline `stdext::exception::_Raise()`, which checks
+  `std::_Raise_handler` and then calls it. The original compares the handler in memory and
+  then loads it again (`cmp dword ptr [eax], 0` / `je` / `mov eax, [eax]`). Our LTCG link
+  loads it once into a register and tests that. Nothing else differs, and the same
+  source gives `MATCH?` in `--obj` mode, so the source is right. `/O1`, `/Os`, `/Ob0`,
+  `-/arch:SSE2` and `-/fp:fast` don't help. This blocks every out-of-line library
+  function that can throw: `std::_Allocate` (`db:0x10001c60`, `0x10001da0`) and
+  `std::list<T>::_Incsize` (`db:0x10002f50`, `0x10003020`, `0x1000cac0`, `0x100726a0`).
+  To spot one, look for `_Raise_handler` and `_Throw` in the task's references. Release
+  such tasks rather than forcing them.
 
 ## Phases
 

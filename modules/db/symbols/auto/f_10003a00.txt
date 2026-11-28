@@ -1,0 +1,6 @@
+0x10003a00 ?Execute@Connection@Database@@QBE_NPBDH@Z
+0x10002900 ?CheckResult@Connection@Database@@ABE_NH@Z
+0x100594d0 _sqlite3_prepare_v2
+0x10060940 _sqlite3_step
+0x10058cc0 _sqlite3_finalize
+0x10036760 _sqlite3_errmsg

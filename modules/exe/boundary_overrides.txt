@@ -159,3 +159,4 @@
 0x00851220 0x00851256  # one function of 54 bytes, as its match shows (Ghidra split it into blocks)
 0x00471690 0x004716a2 new  # one function of 18 bytes, as its match shows (Ghidra split it into blocks)
 0x0062c700 0x0062c73a  # one function of 58 bytes, as its match shows (Ghidra split it into blocks)
+0x006414a0 0x00641632  # head falls through into 0x006414a7 (found by hand)

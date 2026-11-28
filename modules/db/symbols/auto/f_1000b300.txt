@@ -1,0 +1,10 @@
+0x1000b300 ?LuaTableCount_1000b300@Scripting@Database@@YAHPAUlua_State@@@Z
+0x10006740 ?Reset@Results@Database@@QAE_NXZ
+0x10006b00 ?GetInt@Results@Database@@QAEHH@Z
+0x10006fe0 ?Step@Results@Database@@QAE_NXZ
+0x10076896 _lua_touserdata
+0x100768ba _luaL_error
+0x100768c0 _lua_pushnumber
+0x10079808 ??_C@_0CG@BOIKKGGH@SQL?5Length?5query?5up?9value?5is?5mis@
+0x100797d8 ??_C@_0CN@DHGFCKGG@Failed?5to?5cast?5up?9value?5to?5Datab@
+0x100797a8 ??_C@_0DA@CKDCEIMB@An?5error?5occurred?5calculating?5th@

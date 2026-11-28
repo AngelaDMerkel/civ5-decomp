@@ -10,6 +10,7 @@ typedef int (*lua_CFunction)(lua_State* L);
 #define LUA_REGISTRYINDEX (-10000)
 #define LUA_GLOBALSINDEX (-10002)
 #define lua_upvalueindex(i) (LUA_GLOBALSINDEX - (i))
+#define LUA_TNIL 0
 #define LUA_NOREF (-2)
 #define LUA_TTABLE 5
 

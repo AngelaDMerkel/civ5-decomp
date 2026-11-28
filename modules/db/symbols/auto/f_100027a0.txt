@@ -1,0 +1,6 @@
+0x100027a0 ??0OstreamSentry_10002820@@QAE@AAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z
+0x100781b4 __imp_?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEXXZ
+0x100781b8 __imp_?rdbuf@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@XZ
+0x100781c8 __imp_?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+0x100781cc __imp_?tie@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEPAV?$basic_ostream@DU?$char_traits@D@std@@@2@XZ
+0x100781d0 __imp_?good@ios_base@std@@QBE_NXZ

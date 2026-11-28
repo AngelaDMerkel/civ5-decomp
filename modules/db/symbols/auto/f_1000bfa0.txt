@@ -1,0 +1,11 @@
+0x1000bfa0 ?LuaRowLookup_1000bfa0@Scripting@Database@@YAHPAUlua_State@@@Z
+0x10006740 ?Reset@Results@Database@@QAE_NXZ
+0x10006830 ?Bind@Results@Database@@QAE_NHPBD_N@Z
+0x10006fe0 ?Step@Results@Database@@QAE_NXZ
+0x1000be80 ?PushDatabaseTable@Lua@Scripting@Database@@SAXPAUlua_State@@AAVConnection@3@PBD@Z
+0x10076878 _lua_pushvalue
+0x1007688a _lua_type
+0x10076896 _lua_touserdata
+0x100768b4 _lua_tolstring
+0x100768c6 _lua_rawset
+0x100768de _lua_pushnil

@@ -82,8 +82,16 @@ public:
     CVGAMEDATABASE_API void EndTransaction();
     // src: EXE [0x100044c0]
     CVGAMEDATABASE_API void RollbackTransaction();
+    // src: EXE [0x10004510]
+    CVGAMEDATABASE_API bool SetSavePoint(const char* szName);
+    // src: EXE [0x10004570]
+    CVGAMEDATABASE_API bool RollbackToSavePoint(const char* szName);
 
 private:
+    // Logs the connection's last error when code isn't SQLITE_OK; true when it is.
+    // src: GUESS (confidence: medium) [0x10002900]
+    bool CheckResult(int iCode) const;
+
     // src: GUESS (confidence: high)
     sqlite3* m_pDb;                                     // +0x00
     // src: GUESS (confidence: high)
