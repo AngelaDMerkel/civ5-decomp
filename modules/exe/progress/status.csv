@@ -43,6 +43,7 @@ address,symbol,status,bytes,source,since
 0x0040e990,?MoveStringsBackward_0063c7d0@@YAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAV12@00@Z,MATCH,52,modules/exe/src/auto/f_0040e990.cpp,2026-11-19
 0x0040f7e0,?GetValue@Obj_0040f7e0@@QBEEXZ,MATCH,4,modules/exe/src/auto/f_0040f7e0.cpp,2026-11-21
 0x00411c30,?SetFlag_007ca610@@YAXPAUObj_007ca610@@@Z,MATCH,16,modules/exe/src/auto/f_00411c30.cpp,2026-11-19
+0x00411c40,?RetainHandle_00411c40@@YAXPAUHandle_00411c40@@@Z,MATCH,45,modules/exe/src/auto/f_00411c40.cpp,2026-11-29
 0x00411ee0,?SetTriple40@@YAXPAUTriple40Holder@@HHH@Z,MATCH,30,modules/exe/src/auto/f_00411ee0.cpp,2026-11-19
 0x004136e0,?QueryInterface_004136e0@Unk_004136e0@@QAEPAXABVtype_info@@@Z,MATCH,39,modules/exe/src/auto/f_004136e0.cpp,2026-11-20
 0x004138e0,?SetPath_004138e0@Unk_004138e0@@QAEXPB_W@Z,MATCH,42,modules/exe/src/auto/f_004138e0.cpp,2026-11-20
@@ -52,6 +53,7 @@ address,symbol,status,bytes,source,since
 0x00415d30,?UInt64PtrLess@@YGHPB_K0@Z,MATCH,40,modules/exe/src/auto/f_00415d30.cpp,2026-11-19
 0x00416a30,?_Lrotate@TreeNode_00416a30@@QAEXPAPAU1@@Z,MATCH,81,modules/exe/src/auto/f_00416a30.cpp,2026-11-22
 0x00416bd0,?SwapBytes_00552450@@YAXPAE0@Z,MATCH,25,modules/exe/src/auto/f_00416bd0.cpp,2026-11-19
+0x00417b50,??0MD5Context_00417b50@@QAE@XZ,MATCH,39,modules/exe/src/auto/f_00417b50.cpp,2026-11-29
 0x0041a100,?_Lrotate@TreeNode_0041a100@@QAEXPAPAU1@@Z,MATCH,81,modules/exe/src/auto/f_0041a100.cpp,2026-11-22
 0x0041a360,?FormatBuffer260_005fe110@@YAXPADPBDZZ,MATCH,31,modules/exe/src/auto/f_0041a360.cpp,2026-11-19
 0x0041a690,?init@Obj_0041a690@@QAEXPBH_N@Z,MATCH,82,modules/exe/src/auto/f_0041a690.cpp,2026-11-22
@@ -67,6 +69,7 @@ address,symbol,status,bytes,source,since
 0x00421160,?Set1F854@Class_00421160@@QAEXH@Z,MATCH,13,modules/exe/src/auto/f_00421160.cpp,2026-11-22
 0x00421820,?FillDwordRange@@YAXPAI0ABI@Z,MATCH,30,modules/exe/src/auto/f_00421820.cpp,2026-11-19
 0x00421980,?SafeStrlen_005d7380@@YAIPBD@Z,MATCH,29,modules/exe/src/auto/f_00421980.cpp,2026-11-19
+0x00421ba0,?Update@CommunicatorTCPIP_00421ba0@Nexus@@UAEXH@Z,MATCH,11,modules/exe/src/auto/f_00421ba0.cpp,2026-11-29
 0x00421da0,?Disconnect@CommunicatorTCPIP@Nexus@@UAEXXZ,MATCH,44,modules/exe/src/auto/f_00421da0.cpp,2026-11-19
 0x00421f30,?Has4@Class_00421f30@@QBE_NXZ,MATCH,9,modules/exe/src/auto/f_00421f30.cpp,2026-11-22
 0x004220a0,??0PacketWriter_007d9a10@@QAE@PAUPacketBuffer_007d9a10@@G@Z,MATCH,49,modules/exe/src/auto/f_004220a0.cpp,2026-11-19
@@ -236,6 +239,7 @@ address,symbol,status,bytes,source,since
 0x00478ac0,??0Unk_00b88c18@@QAE@XZ,MATCH,28,modules/exe/src/auto/f_00478ac0.cpp,2026-11-19
 0x00478b10,?Destroy@Unk_00b88c18@@QAEXXZ,MATCH,7,modules/exe/src/auto/f_00478b10.cpp,2026-11-19
 0x00478b20,?ResetAndApply@UnkResetApply_0082b4a0@@QAEXH@Z,MATCH,28,modules/exe/src/auto/f_00478b20.cpp,2026-11-19
+0x00478b40,?ThrowError@Thrower_00478b40@@QAEXPBUErrorSource_00478b40@@@Z,MATCH,37,modules/exe/src/auto/f_00478b40.cpp,2026-11-29
 0x00478b70,?GetRemaining@UnkCounts_0082b4f0@@QAEHXZ,MATCH,29,modules/exe/src/auto/f_00478b70.cpp,2026-11-19
 0x00478b90,?CallSlot@Class_0082b510@@QAEXPAX@Z,MATCH,17,modules/exe/src/auto/f_00478b90.cpp,2026-11-19
 0x00478bb0,?CallSlot@Class_0082b530@@QAEXPAX@Z,MATCH,17,modules/exe/src/auto/f_00478bb0.cpp,2026-11-19
@@ -291,6 +295,7 @@ address,symbol,status,bytes,source,since
 0x00485000,?SyncSize@Host_00837770@@QAEXXZ,MATCH,25,modules/exe/src/auto/f_00485000.cpp,2026-11-19
 0x00485020,?Forward_00485020@Unk_00485020@@QAEXXZ,MATCH,36,modules/exe/src/auto/f_00485020.cpp,2026-11-20
 0x004850a0,??0Class_00837810@@QAE@DDH@Z,MATCH,58,modules/exe/src/auto/f_004850a0.cpp,2026-11-19
+0x00485820,?Init@MD5Context_00485820@@QAEXXZ,MATCH,37,modules/exe/src/auto/f_00485820.cpp,2026-11-29
 0x00486110,?CastTo@UnkTyped_007553a0@@QAEPAXABH@Z,MATCH,29,modules/exe/src/auto/f_00486110.cpp,2026-11-19
 0x00486310,?EqualsKey@Host_008388b0@@QAE_NPBH@Z,MATCH,24,modules/exe/src/auto/f_00486310.cpp,2026-11-19
 0x00486430,?ResetVtables@Unk_00b898d8@@QAEXXZ,MATCH,28,modules/exe/src/auto/f_00486430.cpp,2026-11-19
@@ -348,11 +353,13 @@ address,symbol,status,bytes,source,since
 0x004adc30,?UninitializedFill_00544940@@YAXPAUNamedId_00544940@@IABU1@@Z,MATCH,52,modules/exe/src/auto/f_004adc30.cpp,2026-11-19
 0x004add30,?DestroyRange_004add30@@YGXPAUElem32_004add30@@0@Z,MATCH,37,modules/exe/src/auto/f_004add30.cpp,2026-11-20
 0x004ae7e0,?PushMessage71@MessageQueue_005d9d50@@QAEPAJXZ,MATCH,164,modules/exe/src/auto/f_004ae7e0.cpp,2026-11-19
+0x004af100,?PushName@Named_004af100@@QBEXPAUlua_State@@@Z,MATCH,26,modules/exe/src/auto/f_004af100.cpp,2026-11-29
 0x004af190,?Dec20@Class_004af190@@QAEXXZ,MATCH,18,modules/exe/src/auto/f_004af190.cpp,2026-11-22
 0x004af1b0,?Inc20@Class_004af1b0@@QAEXXZ,MATCH,18,modules/exe/src/auto/f_004af1b0.cpp,2026-11-22
 0x004af1d0,?f_004af1d0@@YGXPAUlua_State@@PBD1HPAH@Z,MATCH,101,modules/exe/src/auto/f_004af1d0.cpp,2026-11-24
 0x004af290,?Format_007747f0@@YAXPADPBDZZ,MATCH,27,modules/exe/src/auto/f_004af290.cpp,2026-11-19
 0x004af3b0,?GetLog_00845a50@@YAPAVFILogFile@@XZ,MATCH,48,modules/exe/src/auto/f_004af3b0.cpp,2026-11-19
+0x004afa90,?SetNames@NamePair_004afa90@@QAEXPBD0@Z,MATCH,60,modules/exe/src/auto/f_004afa90.cpp,2026-11-29
 0x004afc60,??1UnkStrings_004afc60@@QAE@XZ,MATCH,39,modules/exe/src/auto/f_004afc60.cpp,2026-11-20
 0x004b1a00,??1StringSet_0071b500@@QAE@XZ,MATCH,60,modules/exe/src/auto/f_004b1a00.cpp,2026-11-19
 0x004b3d40,?SyncGlobals_004b3d40@@YAXXZ,MATCH,57,modules/exe/src/auto/f_004b3d40.cpp,2026-11-20
@@ -585,6 +592,7 @@ address,symbol,status,bytes,source,since
 0x0060ebe0,?LinkNode@PoolHost_00610c10@@QAEXII@Z,MATCH,153,modules/exe/src/auto/f_0060ebe0.cpp,2026-11-19
 0x0060fd40,??4BitStruct_0060fd40@@QAEAAU0@ABU0@@Z,MATCH,80,modules/exe/src/auto/f_0060fd40.cpp,2026-11-22
 0x00612170,?GetEntry@Host_00632510@@QBEPAUPair_00632510@@XZ,MATCH,25,modules/exe/src/auto/f_00612170.cpp,2026-11-19
+0x006124d0,?Current@List_006124d0@@QAEPAUItem8_006124d0@@XZ,MATCH,37,modules/exe/src/auto/f_006124d0.cpp,2026-11-29
 0x00612500,?Advance_00612500@@YAXPAUIter_00612500@@I@Z,MATCH,56,modules/exe/src/auto/f_00612500.cpp,2026-11-21
 0x00616090,?FindOrFirst@Table_006afdb0@@QAEPAUElem68_006afdb0@@H@Z,MATCH,57,modules/exe/src/auto/f_00616090.cpp,2026-11-19
 0x006160d0,?GetInfo@Registry_0075f080@@QBEPAUInfo_0075f080@@H@Z,MATCH,51,modules/exe/src/auto/f_006160d0.cpp,2026-11-19
@@ -606,6 +614,7 @@ address,symbol,status,bytes,source,since
 0x00626e20,?ClearField4@FieldOwner_0052e7e0@@QAEXXZ,MATCH,8,modules/exe/src/auto/f_00626e20.cpp,2026-11-19
 0x00626f60,??0Buffer_00717480@@QAE@XZ,MATCH,22,modules/exe/src/auto/f_00626f60.cpp,2026-11-19
 0x00627250,?IsValueZero_005fb630@@YAHXZ,MATCH,29,modules/exe/src/auto/f_00627250.cpp,2026-11-19
+0x00627270,?ResetValues_00627270@@YAXXZ,MATCH,44,modules/exe/src/auto/f_00627270.cpp,2026-11-29
 0x0062c700,?Clear@Grid_005a96c0@@QAEXXZ,MATCH,58,modules/exe/src/auto/f_0062c700.cpp,2026-11-19
 0x006358e0,??0Record_005c84b0@@QAE@ABUBaseData_005c84b0@@@Z,MATCH,45,modules/exe/src/auto/f_006358e0.cpp,2026-11-19
 0x00635910,??0Obj_00635910@@QAE@XZ,MATCH,204,modules/exe/src/auto/f_00635910.cpp,2026-11-22
@@ -671,7 +680,7 @@ address,symbol,status,bytes,source,since
 0x0065c450,?CopyData@Host_004c3700@@QAEXPBUDataBlock_004c3700@@@Z,MATCH,21,modules/exe/src/auto/f_0065c450.cpp,2026-11-19
 0x0065c470,?CopyData@Host_0072d030@@QAEXPBUDataBlock_0072d030@@@Z,MATCH,24,modules/exe/src/auto/f_0065c470.cpp,2026-11-19
 0x0065c4f0,?freeNode@F65C4F0@@QAEXI@Z,MATCH,58,modules/exe/src/auto/f_0065c4f0.cpp,2026-11-21
-0x0065c5e0,?ResetGrid_0065c5e0@UnkGrid_0065c5e0@@QAEXXZ,MATCH,66,modules/exe/src/auto/f_0065c5e0.cpp,2026-11-28
+0x0065c5e0,?ResetGrid_0065c5e0@UnkGrid_0065c5e0@@QAEXXZ,MATCH,66,modules/exe/src/auto/f_0065c5e0.cpp,2026-11-29
 0x0065f6e0,?Reset@Class_00430770@@QAEXXZ,MATCH,15,modules/exe/src/auto/f_0065f6e0.cpp,2026-11-19
 0x00664080,?MatrixTranslation_00664080@@YAPAXPAXPBUVec3_00664080@@@Z,MATCH,37,modules/exe/src/auto/f_00664080.cpp,2026-11-20
 0x006640b0,?f_006640b0@@YAPAUMat44@@PAU1@PBUVec3@@@Z,MATCH,59,modules/exe/src/auto/f_006640b0.cpp,2026-11-22
@@ -785,7 +794,7 @@ address,symbol,status,bytes,source,since
 0x006c8790,?GetDefault_005c8000@@YGXPAUValue16_005c8000@@@Z,MATCH,42,modules/exe/src/auto/f_006c8790.cpp,2026-11-19
 0x006c87c0,?MapValue_006c87c0@@YAHI@Z,MATCH,54,modules/exe/src/auto/f_006c87c0.cpp,2026-11-21
 0x006c8ef0,?SetVal@Class_00685870@@QAEXD@Z,MATCH,13,modules/exe/src/auto/f_006c8ef0.cpp,2026-11-19
-0x006c8f80,?IsEmptyOrNull@StringNullOrEmptyHelper@@QAEHXZ,DIFF,36,modules/exe/src/auto/f_006c8f80.cpp,2026-11-22
+0x006c8f80,?IsEmptyOrNull@StringNullOrEmptyHelper@@QAEHXZ,MATCH,36,modules/exe/src/auto/f_006c8f80.cpp,2026-11-29
 0x006c8fb0,?GetModeSize_005efb40@@YAHH@Z,MATCH,43,modules/exe/src/auto/f_006c8fb0.cpp,2026-11-19
 0x006c91e0,?MakeEmptyString_00526e80@@YG?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ,MATCH,24,modules/exe/src/auto/f_006c91e0.cpp,2026-11-19
 0x006c9200,?MakeEmptyString_0066f4c0@@YG?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ,MATCH,24,modules/exe/src/auto/f_006c9200.cpp,2026-11-19
@@ -889,6 +898,7 @@ address,symbol,status,bytes,source,since
 0x006dc5f0,?ReadShortPairRev_006dc5f0@@YAXPAUlua_State@@PAF@Z,MATCH,42,modules/exe/src/auto/f_006dc5f0.cpp,2026-11-20
 0x006dc620,?ReadFromLua_0050c4a0@@YAXPAUlua_State@@PAURecord_0050c4a0@@@Z,MATCH,52,modules/exe/src/auto/f_006dc620.cpp,2026-11-19
 0x006dc660,?PushRecord_0040fa90@@YAXPAUlua_State@@PBURecord_0040fa90@@@Z,MATCH,47,modules/exe/src/auto/f_006dc660.cpp,2026-11-19
+0x006dca50,?PushTriple_006dca50@@YAXPAUlua_State@@PBUTriple_006dca50@@@Z,MATCH,60,modules/exe/src/auto/f_006dca50.cpp,2026-11-29
 0x006dca90,?PushData_00406fc0@@YAXPAUlua_State@@PBUUnk_00406fc0@@@Z,MATCH,229,modules/exe/src/auto/f_006dca90.cpp,2026-11-19
 0x006dcb80,?PushData_00514100@@YAXPAUlua_State@@PBUUnk_00514100@@@Z,MATCH,212,modules/exe/src/auto/f_006dcb80.cpp,2026-11-19
 0x006dcc60,?ReadData_005dd2c0@@YAXPAUlua_State@@PAUUnk_005dd2c0@@@Z,MATCH,61,modules/exe/src/auto/f_006dcc60.cpp,2026-11-19
@@ -930,7 +940,7 @@ address,symbol,status,bytes,source,since
 0x00758fb0,?SetupTable_0044a3e0@@YAXPAUlua_State@@@Z,MATCH,82,modules/exe/src/auto/f_00758fb0.cpp,2026-11-19
 0x00759010,?RegisterLuaEvents_006cb4e0@@YAXPAUlua_State@@HHH@Z,MATCH,380,modules/exe/src/auto/f_00759010.cpp,2026-11-19
 0x00759a30,?LuaGetFlag1020_00759a30@@YAHPAUlua_State@@@Z,MATCH,51,modules/exe/src/auto/f_00759a30.cpp,2026-11-20
-0x00759bd0,?getHttpMethod_00759bd0@@YGPB_WH@Z,MATCH,81,modules/exe/src/auto/f_00759bd0.cpp,2026-11-28
+0x00759bd0,?getHttpMethod_00759bd0@@YGPB_WH@Z,MATCH,81,modules/exe/src/auto/f_00759bd0.cpp,2026-11-29
 0x00759e20,?ReleaseAllSlots@SlotReleaser_004f8e20@@QAEXXZ,MATCH,61,modules/exe/src/auto/f_00759e20.cpp,2026-11-19
 0x0075ab40,?SetFlag@Unk_0075ab40@@QAEX_N@Z,MATCH,13,modules/exe/src/auto/f_0075ab40.cpp,2026-11-22
 0x0075ab50,?LuaSetFlagD0_0075ab50@@YAHPAUlua_State@@@Z,MATCH,57,modules/exe/src/auto/f_0075ab50.cpp,2026-11-20
@@ -1099,6 +1109,7 @@ address,symbol,status,bytes,source,since
 0x007b6860,??0Class_007b6860@@QAE@H@Z,MATCH,18,modules/exe/src/auto/f_007b6860.cpp,2026-11-22
 0x007b6a00,??0Class_007b6a00@@QAE@H@Z,MATCH,18,modules/exe/src/auto/f_007b6a00.cpp,2026-11-22
 0x007b6cf0,??0Class_007b6cf0@@QAE@XZ,MATCH,9,modules/exe/src/auto/f_007b6cf0.cpp,2026-11-22
+0x007b7030,?RaiseHResult_007b7030@@YAXJ@Z,MATCH,34,modules/exe/src/auto/f_007b7030.cpp,2026-11-29
 0x007b7100,?GetStringResourceImage_007b7100@@YAPBUStringResourceImage_007b7100@@PAUHINSTANCE__@@PAUHRSRC__@@I@Z,MATCH,103,modules/exe/src/auto/f_007b7100.cpp,2026-11-28
 0x007b71f0,??0Class_00792e30@@QAE@XZ,MATCH,23,modules/exe/src/auto/f_007b71f0.cpp,2026-11-19
 0x007b7220,?f_007b7220@Auto_007b7220@@QAEPAXE@Z,MATCH,37,modules/exe/src/auto/f_007b7220.cpp,2026-11-22
@@ -1125,6 +1136,7 @@ address,symbol,status,bytes,source,since
 0x007bbb00,?RestoreDC_007bbb00@Unk_007bbb00@@QAEXXZ,MATCH,38,modules/exe/src/auto/f_007bbb00.cpp,2026-11-20
 0x007bbb30,?Upload@PixelBlock_005996b0@@UAEPADXZ,MATCH,43,modules/exe/src/auto/f_007bbb30.cpp,2026-11-19
 0x007bbd70,?Upload@PixelBlock_005a9be0@@UAEPADXZ,MATCH,43,modules/exe/src/auto/f_007bbd70.cpp,2026-11-19
+0x007bbe30,?CopyPixels@Surface_007bbe30@@UAEHXZ,MATCH,39,modules/exe/src/auto/f_007bbe30.cpp,2026-11-29
 0x007bbf00,?SetField58@FieldOwner_00454710@@QAEXH@Z,MATCH,10,modules/exe/src/auto/f_007bbf00.cpp,2026-11-19
 0x007bbf90,?HasIndex4c@IndexOwner_005eb560@@QBE_NXZ,MATCH,10,modules/exe/src/auto/f_007bbf90.cpp,2026-11-19
 0x007bc060,?GetValue@FieldHolder_005e59b0@@QBEHXZ,MATCH,4,modules/exe/src/auto/f_007bc060.cpp,2026-11-19
@@ -1191,7 +1203,7 @@ address,symbol,status,bytes,source,since
 0x007d3440,?GetData_007d3440@@YAPADXZ,MATCH,6,modules/exe/src/auto/f_007d3440.cpp,2026-11-21
 0x007d3790,?GetVal@Host_00575820@@QAEHXZ,MATCH,24,modules/exe/src/auto/f_007d3790.cpp,2026-11-19
 0x007d37b0,?GetVal@Host_006ca4e0@@QAEHXZ,MATCH,24,modules/exe/src/auto/f_007d37b0.cpp,2026-11-19
-0x007d3a20,?PushLocalizationStringArg@@YAPAVString@Localization@@PAV12@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,DIFF,28,modules/exe/src/auto/f_007d3a20.cpp,2026-11-19
+0x007d3a20,?PushLocalizationStringArg@@YAPAVString@Localization@@PAV12@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,MATCH,28,modules/exe/src/auto/f_007d3a20.cpp,2026-11-29
 0x007da720,?NoOp2Args_008f3650@@YGXHH@Z,MATCH,3,modules/exe/src/auto/f_007da720.cpp,2026-11-19
 0x007da790,??0Wrapper_006c7d20@@QAE@PAX@Z,MATCH,18,modules/exe/src/auto/f_007da790.cpp,2026-11-19
 0x007da7b0,??0Class_006fc790@@QAE@H@Z,MATCH,25,modules/exe/src/auto/f_007da7b0.cpp,2026-11-19
@@ -1299,7 +1311,7 @@ address,symbol,status,bytes,source,since
 0x00808720,?EmitConeVolume_008a2690@@YAXPAUEmitter_008a2690@@PAM1@Z,MATCH,683,modules/exe/src/auto/f_00808720.cpp,2026-11-19
 0x00808ef0,?EmitSphereArcPoint_008a2e60@@YAXPAUEmitter_008a2e60@@PAM1@Z,MATCH,583,modules/exe/src/auto/f_00808ef0.cpp,2026-11-19
 0x00809140,?GetBlockData_008a30b0@@YAPAXPAUUnkBlockHeader_008a30b0@@@Z,MATCH,31,modules/exe/src/auto/f_00809140.cpp,2026-11-19
-0x00809160,?AdvanceStreamBuf@@YAHPAPAUStreamBuf@@@Z,MATCH,102,modules/exe/src/auto/f_00809160.cpp,2026-11-28
+0x00809160,?AdvanceStreamBuf@@YAHPAPAUStreamBuf@@@Z,MATCH,102,modules/exe/src/auto/f_00809160.cpp,2026-11-29
 0x008091d0,?GetEnd_008091d0@@YAPAXPAUUnk_008091d0@@@Z,MATCH,34,modules/exe/src/auto/f_008091d0.cpp,2026-11-20
 0x00809200,?GetLowFlags_008a3170@@YAHPAX@Z,MATCH,44,modules/exe/src/auto/f_00809200.cpp,2026-11-19
 0x00809230,?GetFlag100_008a31a0@@YAHPAX@Z,MATCH,44,modules/exe/src/auto/f_00809230.cpp,2026-11-19
@@ -1333,6 +1345,7 @@ address,symbol,status,bytes,source,since
 0x0080e6e0,?Deref_008a8630@@YAHPAH@Z,MATCH,10,modules/exe/src/auto/f_0080e6e0.cpp,2026-11-19
 0x0080e6f0,?GetField_008a8640@@YAPAXPAPAX@Z,MATCH,11,modules/exe/src/auto/f_0080e6f0.cpp,2026-11-19
 0x0080e700,?GetOffset_008a8650@@YAPADPAD@Z,MATCH,11,modules/exe/src/auto/f_0080e700.cpp,2026-11-19
+0x0080e8c0,?AtomicCompareExchange64_0080e8c0@@YA_JPC_J_J1@Z,MATCH,29,modules/exe/src/auto/f_0080e8c0.cpp,2026-11-29
 0x008213a0,?GetGlobalFloat_008213a0@@YAMXZ,MATCH,36,modules/exe/src/auto/f_008213a0.cpp,2026-11-20
 0x00821420,?get_entry_821420@@YGHHPAH@Z,DIFF,48,modules/exe/src/auto/f_00821420.cpp,2026-11-21
 0x00821880,?NotifyComObject_008bb7c0@@YAXXZ,MATCH,31,modules/exe/src/auto/f_00821880.cpp,2026-11-19
@@ -1384,6 +1397,7 @@ address,symbol,status,bytes,source,since
 0x00846420,?GetMember@MemberAddress_005e52f0@@QAEPAHXZ,MATCH,4,modules/exe/src/auto/f_00846420.cpp,2026-11-19
 0x008474d0,?FindMinNode_005a05b0@@YAPAUTreeNode_005a05b0@@PAU1@@Z,MATCH,27,modules/exe/src/auto/f_008474d0.cpp,2026-11-19
 0x00847640,?GetRef@Holder_00847640@@QAE_NPAPAVRefObj_00847640@@H@Z,MATCH,61,modules/exe/src/auto/f_00847640.cpp,2026-11-23
+0x00848440,?Release@Holder_00848440@@UAE_NXZ,MATCH,39,modules/exe/src/auto/f_00848440.cpp,2026-11-29
 0x008489a0,?ReleaseOwned@Unk_00a99d74@@QAE_NXZ,MATCH,29,modules/exe/src/auto/f_008489a0.cpp,2026-11-19
 0x00848cd0,?SetIdentity_008e2c40@@YAXPAUMatrix4_008e2c40@@@Z,MATCH,47,modules/exe/src/auto/f_00848cd0.cpp,2026-11-19
 0x00848e60,?CheckFlags_008e2dd0@@YAHPAUObj_008e2dd0@@@Z,MATCH,39,modules/exe/src/auto/f_00848e60.cpp,2026-11-19
@@ -1418,6 +1432,7 @@ address,symbol,status,bytes,source,since
 0x0084d960,?GetEndAligned@Host_008e7b60@@QAEPAXXZ,MATCH,26,modules/exe/src/auto/f_0084d960.cpp,2026-11-19
 0x0084daa0,?GetItemVal@Host_008e7ca0@@QBEHH@Z,MATCH,25,modules/exe/src/auto/f_0084daa0.cpp,2026-11-19
 0x0084dac0,?GetItemId@ItemTable_008e7cc0@@QBEHI@Z,MATCH,43,modules/exe/src/auto/f_0084dac0.cpp,2026-11-19
+0x0084daf0,?GetValueAt@ValueList_0084daf0@@QAEMI@Z,MATCH,42,modules/exe/src/auto/f_0084daf0.cpp,2026-11-29
 0x0084db20,?SetItemValue@ItemTable_008e7d20@@QAEXIHM@Z,MATCH,50,modules/exe/src/auto/f_0084db20.cpp,2026-11-19
 0x0084db90,?SetItemValue@ItemTable_008e7d90@@QAEXIHM@Z,MATCH,50,modules/exe/src/auto/f_0084db90.cpp,2026-11-19
 0x0084dbd0,?GetItemValue@ItemTable_008e7dd0@@QBEMIH@Z,MATCH,47,modules/exe/src/auto/f_0084dbd0.cpp,2026-11-19
@@ -1425,6 +1440,7 @@ address,symbol,status,bytes,source,since
 0x0084dc90,?GetValueB0@ItemTable_008e7e90@@QBEHI@Z,MATCH,41,modules/exe/src/auto/f_0084dc90.cpp,2026-11-19
 0x0084dcc0,?IsFlag94@ItemTable_008e7ec0@@QBE_NI@Z,MATCH,41,modules/exe/src/auto/f_0084dcc0.cpp,2026-11-19
 0x0084ddf0,?Detach@Unk_008e7ff0@@QAEPAXXZ,MATCH,31,modules/exe/src/auto/f_0084ddf0.cpp,2026-11-19
+0x0084de60,?CopyPairs_0084de60@@YAPAUPair_0084de60@@PBU1@0PAU1@@Z,MATCH,39,modules/exe/src/auto/f_0084de60.cpp,2026-11-29
 0x0084de90,?SetData@Holder84@@QAEXPAURefCounted84@@HG@Z,MATCH,103,modules/exe/src/auto/f_0084de90.cpp,2026-11-24
 0x0084e3b0,??0Unk_008e8640@@QAE@XZ,MATCH,28,modules/exe/src/auto/f_0084e3b0.cpp,2026-11-19
 0x0084ec60,?Clear@PairList_008e8ef0@@QAEXXZ,MATCH,44,modules/exe/src/auto/f_0084ec60.cpp,2026-11-19
@@ -1660,6 +1676,7 @@ address,symbol,status,bytes,source,since
 0x00888f00,?MSS_SetSampleVolumePan@@YAXPAXMM@Z,MATCH,30,modules/exe/src/auto/f_00888f00.cpp,2026-11-19
 0x00888f20,?MSS_SetSampleVolume_00923320@@YAXPAXM@Z,MATCH,32,modules/exe/src/auto/f_00888f20.cpp,2026-11-19
 0x00888f40,?SetStreamVolumePan_00888f40@@YAXPAXMM@Z,MATCH,37,modules/exe/src/auto/f_00888f40.cpp,2026-11-20
+0x00888f70,?SetStreamVolume_00888f70@@YAXPAU_STREAM@@M@Z,MATCH,39,modules/exe/src/auto/f_00888f70.cpp,2026-11-29
 0x00888fa0,?GetSampleTotalMs_009233a0@@YAHPAX@Z,MATCH,24,modules/exe/src/auto/f_00888fa0.cpp,2026-11-19
 0x00888fc0,?GetStreamTotalMs_009233c0@@YAHPAX@Z,MATCH,24,modules/exe/src/auto/f_00888fc0.cpp,2026-11-19
 0x00888fe0,?GetSampleMsPos_009233e0@@YAHPAX@Z,MATCH,23,modules/exe/src/auto/f_00888fe0.cpp,2026-11-19
@@ -1671,6 +1688,7 @@ address,symbol,status,bytes,source,since
 0x008890c0,?SetSample3DVelocityVector_008890c0@@YAXPAXPBUVec3_008890c0@@@Z,MATCH,38,modules/exe/src/auto/f_008890c0.cpp,2026-11-20
 0x008890f0,?SetStream3D_009234f0@@YAXPAXPBUVec3_009234f0@@@Z,MATCH,45,modules/exe/src/auto/f_008890f0.cpp,2026-11-19
 0x00889120,?MSS_SetSample3DDistances_00923520@@YAXPAXMM@Z,MATCH,32,modules/exe/src/auto/f_00889120.cpp,2026-11-19
+0x00889140,?SetStream3DDistances_00889140@@YAXPAU_STREAM@@MM@Z,MATCH,39,modules/exe/src/auto/f_00889140.cpp,2026-11-29
 0x00889170,?SetSampleCone_00923570@@YAXPAXHHM@Z,MATCH,46,modules/exe/src/auto/f_00889170.cpp,2026-11-19
 0x008891a0,?SetStreamCone_009235a0@@YAXPAXHHM@Z,MATCH,53,modules/exe/src/auto/f_008891a0.cpp,2026-11-19
 0x00889270,?AIL_SampleReverbLevelsThunk_00923670@@YAXPAXHH@Z,MATCH,22,modules/exe/src/auto/f_00889270.cpp,2026-11-19
@@ -1825,13 +1843,14 @@ address,symbol,status,bytes,source,since
 0x008e3700,?Lookup_00980350@@YAPAXI@Z,MATCH,42,modules/exe/src/auto/f_008e3700.cpp,2026-11-19
 0x008e4090,?GetGlobal_00cb063c@@YAPAHXZ,MATCH,6,modules/exe/src/auto/f_008e4090.cpp,2026-11-19
 0x008e4fa0,?GetGlobal_00cb0a58@@YAPAHXZ,MATCH,6,modules/exe/src/auto/f_008e4fa0.cpp,2026-11-19
-0x008e9d20,?DeformPWNGB34333D_008e9d20@@YAXHPBXPAXPBUGrannyMatrix4x4_008e9d20@@HHH@Z,MATCH,2249,modules/exe/src/auto/f_008e9d20.cpp,2026-11-28
-0x008eaed0,?DeformPWNG3433D_008eaed0@@YAXHPBXPAXPBUGrannyMatrix4x4_008eaed0@@HHH@Z,MATCH,2091,modules/exe/src/auto/f_008eaed0.cpp,2026-11-28
+0x008e9d20,?DeformPWNGB34333D_008e9d20@@YAXHPBXPAXPBUGrannyMatrix4x4_008e9d20@@HHH@Z,MATCH,2249,modules/exe/src/auto/f_008e9d20.cpp,2026-11-29
+0x008eaed0,?DeformPWNG3433D_008eaed0@@YAXHPBXPAXPBUGrannyMatrix4x4_008eaed0@@HHH@Z,MATCH,2091,modules/exe/src/auto/f_008eaed0.cpp,2026-11-29
 0x008fabc0,?SetByte@Host_00997800@@QAA_NID@Z,MATCH,21,modules/exe/src/auto/f_008fabc0.cpp,2026-11-19
 0x008fb8e0,?Swap@Class_00998520@@QAEIXZ,MATCH,36,modules/exe/src/auto/f_008fb8e0.cpp,2026-11-19
 0x008fde60,?FindNode_0099aaa0@@YAPAUTreeNode_0099aaa0@@HH@Z,MATCH,54,modules/exe/src/auto/f_008fde60.cpp,2026-11-19
 0x008ff410,?SafeStrLen_0099c050@@YIHPBD@Z,MATCH,24,modules/exe/src/auto/f_008ff410.cpp,2026-11-19
 0x00903a80,?f_00903a80@@YAXPAUNode_00903a80@@@Z,MATCH,36,modules/exe/src/auto/f_00903a80.cpp,2026-11-22
+0x009042c0,?Advance_009042c0@@YIHPAUCounter_009042c0@@H@Z,MATCH,25,modules/exe/src/auto/f_009042c0.cpp,2026-11-29
 0x00915f30,?ClearAll@Host_009b2b50@@QAEXXZ,MATCH,26,modules/exe/src/auto/f_00915f30.cpp,2026-11-19
 0x009176d0,?Check@Node_009b42f0@@QAE_NXZ,MATCH,32,modules/exe/src/auto/f_009176d0.cpp,2026-11-19
 0x0091efe0,?Lookup_009bbc00@@YAPAUItem64_009bbc00@@PBUTable_009bbc00@@H@Z,MATCH,22,modules/exe/src/auto/f_0091efe0.cpp,2026-11-19
@@ -1870,4 +1889,5 @@ address,symbol,status,bytes,source,since
 0x0091f5d0,?Add10_009bc1f0@@YAPADPAD@Z,MATCH,8,modules/exe/src/auto/f_0091f5d0.cpp,2026-11-19
 0x0091f5e0,?GetField24_009bc200@@YAPAXPAUUnk_009bc200@@@Z,MATCH,8,modules/exe/src/auto/f_0091f5e0.cpp,2026-11-19
 0x00927cb0,?f_00927cb0@@YAXXZ,MATCH,54,modules/exe/src/auto/f_00927cb0.cpp,2026-11-21
+0x00935c10,?SelectImpl_00935c10@@YAXXZ,MATCH,60,modules/exe/src/auto/f_00935c10.cpp,2026-11-29
 0x00936390,?Dtor_009d2fd0@@YAXXZ,MATCH,11,modules/exe/src/auto/f_00936390.cpp,2026-11-19

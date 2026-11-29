@@ -70,7 +70,10 @@ def build(ctx, sources, include_syms):
     objs = [*objs, *pch_objs]
 
     dll, mapf = out / "test.dll", out / "test.map"
-    base = [*ctx.tool(ctx.link), "/nologo", "/DLL", "/NOENTRY", "/LTCG", "/OPT:REF", "/OPT:ICF",
+    # /OPT:NOICF: the original db DLL keeps byte-identical template copies at separate
+    # addresses (e.g. four list<...>::clear), and folding ours would point a caller's
+    # reference at whichever copy's name the map lists first.
+    base = [*ctx.tool(ctx.link), "/nologo", "/DLL", "/NOENTRY", "/LTCG", "/OPT:REF", "/OPT:NOICF",
             "/FIXED:NO", "/MACHINE:X86", f"/MAP:{ctx.wp(mapf)}", f"/OUT:{ctx.wp(dll)}",
             *[f"/LIBPATH:{ctx.wp(p)}" for p in ctx.libpaths],
             *[f"/INCLUDE:{s}" for s in include_syms],
@@ -133,19 +136,21 @@ def _disasm(code, va):
 def our_extent(test_img, lmap, our_va, orig_size):
     """Bytes from our_va to the next symbol in our DLL, or, when it's the last one, to the
     end of its section minus the zero/int3 padding there (else switch tables after the code
-    would be cut off). Never less than orig_size, so code ending in 00 bytes is kept."""
+    would be cut off). Never less than orig_size, so code ending in 00 bytes is kept.
+    The next symbol only counts when it's in the same section: for the last function in
+    .text it's in another one, and reading that far would fail and lose the tables."""
     nxt = lmap.next_after(our_va)
-    if nxt:
-        return nxt - our_va
     rva = our_va - test_img.image_base
     for _n, srva, vsize, _rawptr, rawsize in test_img.sections:
         if srva <= rva < srva + max(vsize, rawsize):
             n = srva + min(vsize, rawsize) - rva
+            if nxt and nxt - our_va <= n:
+                return nxt - our_va
             if n <= orig_size:
                 return orig_size
             data = test_img.read(our_va, n)
             return max(orig_size, len(data.rstrip(b"\0\xcc")))
-    return orig_size
+    return nxt - our_va if nxt else orig_size
 
 
 def make_resolver(name, our_va, extent, orig_va, test_img, orig_img, lmap, syms, obj_refs, extra=None):
@@ -359,7 +364,8 @@ def _compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None, extra=No
     obj_refs = obj_refs or {}
     entry = fp.funcs.get(orig_va)
     if entry is None:
-        return {"status": "UNVERIFIED", "detail": "no fingerprint (function split into several blocks)",
+        return {"status": "UNVERIFIED", "detail": "no fingerprint (its pieces aren't one block "
+                "from the entry, or the fingerprints predate split functions)",
                 "relocs": [], "size_note": ""}
     orig_size, code_hash, ext_len, ext_hash = entry
 

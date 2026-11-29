@@ -24,6 +24,8 @@ public:
     CVGAMEDATABASE_API void SetPackageTag(const char* szPackageTag);
     // src: EXE [0x100737c0]
     CVGAMEDATABASE_API void RemoveTableFromPackageTagList(const char* szTableName);
+    // src: EXE [0x10073840]
+    CVGAMEDATABASE_API void ClearPackageTagList();
 
 private:
     char m_szCurrentFileName[256];     // +0x000

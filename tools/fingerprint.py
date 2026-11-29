@@ -38,17 +38,46 @@ def digest(va, data):
     return hashlib.sha256(SALT + va.to_bytes(4, "little") + bytes(data)).hexdigest()[:32]
 
 
+def _tables_end(va, size, ext, relocs):
+    """How much of `ext` (the bytes from `va` to the next listed function) the extent
+    hash covers. Normally all of it. But when the function's switch tables are followed
+    by more code on a 16-byte boundary (after int3 padding, or right after them), that code is a function
+    the list is missing, which our build can't reproduce after this one, so the extent
+    stops at that boundary. The tables are found the way ltcg._compare_fp finds ours:
+    after the code and its padding, absolute addresses (relocated) into the function."""
+    s = size
+    while s < len(ext) and ext[s] in (0xCC, 0x90, 0x8D) and va + s not in relocs:
+        s += 1
+    if va + ((s + 3) & ~3) in relocs:
+        s = (s + 3) & ~3
+    k = s
+    while (k + 4 <= len(ext) and va + k in relocs
+           and va <= int.from_bytes(ext[k:k + 4], "little") < va + size):
+        k += 4
+    if k == s:
+        return len(ext)                    # no switch table: the extent isn't used
+    # Code can also start right where the jump table ends. A byte index table can sit
+    # there too, but its entries are indices into the jump table, so its first byte is
+    # less than the number of entries, which an instruction's first byte here isn't.
+    n = (k - s) // 4
+    if k < len(ext) and (va + k) % 16 == 0 and ext[k] != 0xCC and ext[k] >= n:
+        return k
+    for p in range(k + 1, len(ext)):
+        if (va + p) % 16 == 0 and ext[p - 1] == 0xCC and ext[p] != 0xCC:
+            return p
+    return len(ext)
+
+
 def export(image, rows, build_hash):
-    """Write fingerprints for every single-range function in `rows` (the function
-    list, from config.load_functions()). Returns the row count."""
+    """Write fingerprints for every function in `rows` (the function list, from
+    config.load_functions()) that is one block from its entry, split ones included
+    (config.function_sizes). Returns the row count."""
     entries = sorted(int(r["entry"], 16) for r in rows)
     nxt = {a: b for a, b in zip(entries, entries[1:])}
+    relocs = image.base_relocs()
 
     out = []
-    for r in rows:
-        if r["ranges"] != "1":
-            continue                       # split functions: extent isn't one block
-        va, size = int(r["entry"], 16), int(r["size"])
+    for va, size in sorted(config.function_sizes(rows).items()):
         try:
             code = image.read(va, size)
         except ValueError:
@@ -59,7 +88,8 @@ def export(image, rows, build_hash):
             while ext_len > size:          # section end: shrink until readable
                 try:
                     ext = image.read(va, ext_len)
-                    ext_hash = digest(va, ext)
+                    ext_len = _tables_end(va, size, ext, relocs)
+                    ext_hash = digest(va, ext[:ext_len])
                     break
                 except ValueError:
                     ext_len -= 1

@@ -406,9 +406,6 @@ function render(s) {
   fillRows($("t-squad-day").tBodies[0], s.squad.day.map((r) => [
     { t: r.model, swatch: modelColour(r.model) }, { t: n0(r.functions), cls: "num" },
     { t: kb(r.bytes), cls: "num" }]), 3, "Nothing verified in the last 24 hours.");
-  fillRows($("t-squad-tries").tBodies[0], s.squad.tries.map((r) => [
-    { t: r.model, swatch: modelColour(r.model) }, { t: n0(r.reports), cls: "num" },
-    { t: n0(r.matches), cls: "num" }, { t: pct(r.matches, r.reports, 0), cls: "num" }]), 4, "No reports yet.");
   fillRows($("t-runs").tBodies[0], s.squad.runs.map((r) => [
     { t: r.day, cls: "mono" }, { t: n0(r.kept), cls: "num" }, { t: kb(r.kept_bytes), cls: "num" },
     { t: n0(r.rejected), cls: "num" }]), 4, "No verification run has matched or rejected anything yet.");

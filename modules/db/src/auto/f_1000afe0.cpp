@@ -58,9 +58,9 @@ struct ArenaData_1000afe0
 // src: GUESS (confidence: low)
 struct XmlDoc_1000afe0
 {
+    // Slot 0 of the vtable: its scalar deleting destructor is at 0x1000b150.
     // src: GUESS (confidence: high) [0x1000afe0]
-    ~XmlDoc_1000afe0();
-    virtual void Dummy();
+    virtual ~XmlDoc_1000afe0();
 
     ArenaData_1000afe0* m_data;
 };

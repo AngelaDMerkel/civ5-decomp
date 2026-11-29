@@ -1,0 +1,3 @@
+0x100067a0 ?Release@Results@Database@@QAEXXZ
+0x10002ce0 ?FinalizeCommand_10002ce0@@YAXPAUCommand_10002ce0@@@Z
+0x1000ecc0 ?Free_1000ecc0@@YAXPAX@Z

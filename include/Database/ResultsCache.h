@@ -17,6 +17,8 @@ public:
     CVGAMEDATABASE_API void Clear();
     // src: EXE [0x1000dd80]
     CVGAMEDATABASE_API Results* Prepare(const std::string& strKey, const char* szSQL, int iLength);
+    // src: EXE [0x1000c0e0]
+    CVGAMEDATABASE_API const char* ErrorMessage() const;
 
 private:
     Database::Connection& m_db;                        // +0

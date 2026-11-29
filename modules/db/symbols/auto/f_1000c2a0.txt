@@ -1,0 +1,11 @@
+0x1000c2a0 ?_Xlen@?$vector@UElem_1000c2a0@@V?$allocator@UElem_1000c2a0@@@std@@@std@@KAXXZ
+0x10078198 __imp_?_Throw@std@@YAXABVexception@stdext@@@Z
+0x1007819c __imp_?_Raise_handler@std@@3P6AXABVexception@stdext@@@ZA
+0x10078488 ??_C@_07CIFAGBMG@unknown?$AA@
+0x1007847c ??_7logic_error@std@@6B@
+0x10078490 ??_7length_error@std@@6B@
+0x10078450 ??_7exception@stdext@@6B@
+0x100781b0 __imp_??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z
+0x100781a0 __imp_??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+0x100781a4 __imp_??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+0x100784bc ??_C@_0BD@OLBABOEK@vector?$DMT?$DO?5too?5long?$AA@

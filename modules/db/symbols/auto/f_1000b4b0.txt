@@ -1,0 +1,2 @@
+0x1000b4b0 ?lCollectMemoryUsage@Lua@Scripting@Database@@SAHPAUlua_State@@@Z
+0x10006630 ?UpdateHeapStats_10006630@@YAXXZ

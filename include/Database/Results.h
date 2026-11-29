@@ -73,6 +73,8 @@ public:
     CVGAMEDATABASE_API int ColumnPosition(const char* szColumn);
     // src: EXE [0x10006a40]
     CVGAMEDATABASE_API ColumnTypes ColumnType(int iColumn);
+    // src: EXE [0x10007060]
+    CVGAMEDATABASE_API const char* ColumnTypeName(int iColumn);
 
     // src: EXE [0x10006ac0]
     CVGAMEDATABASE_API const char* GetText(int iColumn);

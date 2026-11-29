@@ -1,0 +1,6 @@
+0x100070c0 ?GetBool@Results@Database@@QAE_NH@Z
+0x10006a40 ?ColumnType@Results@Database@@QAE?AW4ColumnTypes@2@H@Z
+0x10043fa0 _sqlite3_column_int
+0x10044000 _sqlite3_column_text
+0x10006b00 ?GetInt@Results@Database@@QAEHH@Z
+0x10006ac0 ?GetText@Results@Database@@QAEPBDH@Z

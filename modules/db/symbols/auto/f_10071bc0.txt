@@ -1,0 +1,5 @@
+0x10071bc0 ??$_Allocate@UElem_10071bc0@@@std@@YAPAUElem_10071bc0@@IPAU1@@Z
+0x10076ad6 ??2@YAPAXI@Z
+0x10078470 ??_7bad_alloc@stdext@@6B@
+0x10078198 __imp_?_Throw@std@@YAXABVexception@stdext@@@Z
+0x1007819c __imp_?_Raise_handler@std@@3P6AXABVexception@stdext@@@ZA

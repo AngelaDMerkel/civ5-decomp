@@ -1,0 +1,3 @@
+0x100082a0 ?GetAsciiString@TextObj_10008230@@QAE_NAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+0x10008230 ?GetAsciiSpan@TextObj_10008230@@QAE_NAAPBDAAI@Z
+0x10078220 __imp_?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z

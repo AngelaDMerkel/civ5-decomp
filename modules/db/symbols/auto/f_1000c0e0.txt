@@ -1,0 +1,2 @@
+0x1000c0e0 ?ErrorMessage@ResultsCache@Database@@QBEPBDXZ
+0x100013b0 ?ErrorMessage@Connection@Database@@QBEPBDXZ

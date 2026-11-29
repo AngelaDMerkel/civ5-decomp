@@ -423,9 +423,7 @@ FUNC_SIZES = {}
 
 
 def load_func_sizes():
-    for row in config.load_functions():
-        if row["ranges"] == "1":
-            FUNC_SIZES[int(row["entry"], 16)] = int(row["size"])
+    FUNC_SIZES.update(config.function_sizes(config.load_functions()))
 
 
 def print_diff(res):

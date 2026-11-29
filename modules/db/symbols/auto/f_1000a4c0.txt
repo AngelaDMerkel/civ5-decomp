@@ -1,0 +1,2 @@
+0x1000a4c0 ?GetAttribute@XmlHandle_1000a4c0@@QAE_NAAU1@PBEI@Z
+0x10009840 ?FindAttr@XmlAttr_10009840@@QAEPAU1@PBEI_N@Z

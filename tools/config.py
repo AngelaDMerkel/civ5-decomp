@@ -309,3 +309,30 @@ def load_functions(csv_path=None, overrides=None):
             out.append(r)
     out.sort(key=lambda r: int(r["entry"], 16))
     return out
+
+
+def function_sizes(rows):
+    """{entry: size in bytes} for every function in `rows` (load_functions()) whose code is
+    one block from its entry point. A single range is its listed size. A function Ghidra
+    split into several ranges counts when the first range starts at the entry and no other
+    listed function starts before its last range ends: then the gaps between the ranges
+    (int3 or nop padding inside the function, a byte Ghidra left out) are part of it, and
+    the function is [entry, max]. Ghidra's own size for it only counts the ranges. Other
+    split functions are left out: their pieces aren't one block, so nothing can say how
+    long the function is."""
+    import bisect
+    entries = sorted(int(r["entry"], 16) for r in rows)
+    out = {}
+    for r in rows:
+        a = int(r["entry"], 16)
+        if r["ranges"] == "1":
+            out[a] = int(r["size"])
+            continue
+        if int(r["min"], 16) != a:
+            continue
+        last = int(r["max"], 16)
+        k = bisect.bisect_right(entries, a)
+        if k < len(entries) and entries[k] <= last:
+            continue
+        out[a] = last - a + 1
+    return out

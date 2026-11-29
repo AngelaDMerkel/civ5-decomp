@@ -1,0 +1,6 @@
+0x10007060 ?ColumnTypeName@Results@Database@@QAEPBDH@Z
+0x10006a40 ?ColumnType@Results@Database@@QAE?AW4ColumnTypes@2@H@Z
+0x10078a24 ??_C@_04MLLLIHIP@null?$AA@
+0x10078a1c ??_C@_07LKHFMGFB@integer?$AA@
+0x10078a14 ??_C@_05KNFBNCOH@float?$AA@
+0x10078a0c ??_C@_04CIMGMMMG@text?$AA@
