@@ -1,0 +1,2 @@
+0x007bbe30 ?CopyPixels@Surface_007bbe30@@UAEHXZ
+0x00889ce8 _memcpy

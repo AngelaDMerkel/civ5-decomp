@@ -1221,6 +1221,11 @@ def cmd_boundaries(args):
         if e not in done and not done & set(ab):
             found.append((e, x, ab, True, f"cut short at a call to {imp}, which returns"
                           + ("; absorbs " + ", ".join(f"0x{a:08x}" for a in ab) if ab else "")))
+    done |= {f[0] for f in found}
+    for e, x, callee in boundaries.find_padded(img, rows):
+        if e not in done:
+            found.append((e, x, [], True, f"ends in a call to {callee}, which doesn't return; "
+                          "the listed range took the int3 padding after it"))
     for entry, end, absorbed, listed, why in found:
         print(f"  0x{entry:08x} 0x{end:08x}{'' if listed else ' new'}  {why}")
     print(f"{len(found)} function(s) with wrong boundaries found")

@@ -1,0 +1,4 @@
+0x00478b40 ?ThrowError@Thrower_00478b40@@QAEXPBUErrorSource_00478b40@@@Z
+0x00a13e7c ??_7Error_00478b40@@6B@
+0x00a1d2d8 __TI1?AUError_00478b40@@
+0x0088a09e __CxxThrowException@8

@@ -1,0 +1,2 @@
+0x007b7030 ?RaiseHResult_007b7030@@YAXJ@Z
+0x0093932c __imp__RaiseException@16

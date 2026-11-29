@@ -160,3 +160,9 @@
 0x00471690 0x004716a2 new  # one function of 18 bytes, as its match shows (Ghidra split it into blocks)
 0x0062c700 0x0062c73a  # one function of 58 bytes, as its match shows (Ghidra split it into blocks)
 0x006414a0 0x00641632  # head falls through into 0x006414a7 (found by hand)
+0x007b7030 0x007b7052  # ends in a call to RaiseException, which doesn't return; the listed range took one int3 of padding
+0x007b7210 0x007b721a  # ends in a call to 0x007b7030, which doesn't return; the listed range took one int3 of padding
+0x007b74c0 0x007b7586  # ends in a call to 0x007b7030, which doesn't return; the listed range took one int3 of padding
+0x00402a00 0x00402a49  # ends in a call to 0x004063c0 (always throws); the listed range took one int3 of padding
+0x00402a50 0x00402a94  # ends in a call to 0x004063c0 (always throws); the listed range took one int3 of padding
+0x00403010 0x00403069  # ends in a call to 0x004063c0 (always throws); the listed range took one int3 of padding

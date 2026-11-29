@@ -1,0 +1,4 @@
+0x00888f70 ?SetStreamVolume_00888f70@@YAXPAU_STREAM@@M@Z
+0x00939ddc __imp__AIL_stream_sample_handle@4
+0x00939d40 __imp__AIL_set_sample_volume_pan@12
+0x0094b9a0 __real@3f000000

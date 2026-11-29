@@ -1,4 +1,4 @@
-// c5d-cflags: -/Ob1 +/Ob0
+// c5d-cflags: -/GL -/Ob1 +/Ob0
 #include <string>
 
 // src: GUESS (confidence: medium) [0x006c8f80]
@@ -7,10 +7,10 @@ public:
     std::string m_str;
 
     // src: GUESS (confidence: medium) [0x006c8f80]
-    int __thiscall IsEmptyOrNull();
+    int IsEmptyOrNull();
 };
 
-int __thiscall StringNullOrEmptyHelper::IsEmptyOrNull() {
+int StringNullOrEmptyHelper::IsEmptyOrNull() {
     if (!m_str.empty() && m_str.c_str() != NULL) {
         return 0;
     }

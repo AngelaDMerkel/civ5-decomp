@@ -1,16 +1,11 @@
-// c5d-cflags: -/Ob1 +/Ob0
+// c5d-cflags: -/GL
+// c5d-pch: string
 #include <string>
+#include "Localization/String.h"
 
 // src: EXE [0x007d3a20]
-namespace Localization {
-class String {
-public:
-    __declspec(dllimport) bool __thiscall PushArgument(const char* szArg);
-};
-} // namespace Localization
-
-// src: GUESS (confidence: medium) [0x007d3a20]
-Localization::String* __cdecl PushLocalizationStringArg(Localization::String* pStr, const std::string& sArg) {
-    pStr->PushArgument(sArg.c_str());
-    return pStr;
+Localization::String* PushLocalizationStringArg(Localization::String* text, const std::string& value)
+{
+    text->PushArgument(value.c_str());
+    return text;
 }

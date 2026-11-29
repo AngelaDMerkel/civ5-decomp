@@ -276,3 +276,63 @@ def find_truncated(img, rows, protected=()):
             continue
         out.append((a, new_end, inside, imp.split("!")[-1]))
     return out
+
+
+def find_padded(img, rows):
+    """Functions whose listed range runs into the int3 padding after them: Ghidra took a
+    call that never returns (RaiseException, a function that always throws) as falling
+    through, so the range took the next 0xcc byte. A listed function is reported when its
+    code (up to the trailing 0xcc bytes) ends in a call, the callee never returns (a
+    NORETURN_IMPORTS import, or a listed function with no ret anywhere in it), and only
+    0xcc bytes run from there to the next listed function, which starts on a 16-byte
+    boundary. The fix ends it right after the call. -> [(entry, end, callee name)]."""
+    import bisect
+    base, text = _text(img)
+    thunks, imps = _import_thunks(img, base, text)
+    funcs = sorted((int(r["entry"], 16), int(r["size"]), r["name"]) for r in rows if r["ranges"] == "1")
+    starts = [f[0] for f in funcs]
+    sizes = {f[0]: f[1] for f in funcs}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    no_ret = {}
+
+    def never_returns(f):
+        if f not in no_ret:
+            code = _read_upto(img, f, sizes[f])
+            no_ret[f] = bool(code) and not any(i.mnemonic in ("ret", "retf")
+                                               for i in md.disasm(code, f))
+        return no_ret[f]
+
+    out = []
+    for a, size, _name in funcs:
+        end = a + size
+        if size < 6 or not (base < end <= base + len(text)) or text[end - 1 - base] != 0xCC:
+            continue
+        code_end = end
+        while code_end > a and text[code_end - 1 - base] == 0xCC:
+            code_end -= 1
+        k = bisect.bisect_right(starts, a)
+        nxt = starts[k] if k < len(starts) else None
+        if nxt is None or nxt % 16 or any(b != 0xCC for b in text[code_end - base:nxt - base]):
+            continue
+        last = None
+        for ins in md.disasm(_read_upto(img, a, code_end - a), a):
+            last = ins
+        if last is None or last.mnemonic != "call" or last.address + last.size != code_end:
+            continue
+        op = last.operands[0]
+        callee = None
+        if op.type == x86.X86_OP_IMM:
+            t = op.imm & 0xFFFFFFFF
+            imp = thunks.get(t)
+            if imp:
+                callee = imp.split("!")[-1] if imp.split("!")[-1] in NORETURN_IMPORTS else None
+            elif t in sizes and t != a and never_returns(t):
+                callee = f"0x{t:08x}"
+        elif op.type == x86.X86_OP_MEM and op.mem.base == 0 and op.mem.index == 0:
+            imp = imps.get(op.mem.disp & 0xFFFFFFFF)
+            if imp and imp.split("!")[-1] in NORETURN_IMPORTS:
+                callee = imp.split("!")[-1]
+        if callee:
+            out.append((a, code_end, callee))
+    return out
