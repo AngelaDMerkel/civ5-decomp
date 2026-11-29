@@ -1,0 +1,3 @@
+0x10009280 ?GetBool@TextObj_10008480@@QAE_NAA_N@Z
+0x100086e0 ?ParseValue@TextObj_10008480@@QAE_NAA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+0x10008480 ?GetAsciiSpan@TextObj_10008480@@QAE_NAAPBDAAI@Z
