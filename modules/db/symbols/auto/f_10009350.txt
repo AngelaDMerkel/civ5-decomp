@@ -1,0 +1,6 @@
+0x10009350 ?GetDouble@TextObj_10008480@@QAE_NAAN@Z
+0x10008760 ?ParseValue@TextObj_10008480@@QAE_NAANABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+0x10008480 ?GetAsciiSpan@TextObj_10008480@@QAE_NAAPBDAAI@Z
+0x10078218 __imp_??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+0x100781a4 __imp_??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+0x10078220 __imp_?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
