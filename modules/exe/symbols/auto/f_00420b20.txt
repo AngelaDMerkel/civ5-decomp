@@ -1,0 +1,2 @@
+0x00420b20 ?ReadString@BufferReader_00420b20@@QAE_NAAPBD@Z
+0x00a13f97 _aDefault_009dea08

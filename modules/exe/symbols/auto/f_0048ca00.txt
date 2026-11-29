@@ -1,0 +1,2 @@
+0x0048ca00 ?Range@Random_0048ca00@@QAEMMM@Z
+0x00a1bd30 __real@41f0000000000000

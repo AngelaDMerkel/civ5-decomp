@@ -13,6 +13,10 @@ public:
     CVGAMEDATABASE_API BinaryIO(const char* szFilename);
     // src: EXE [0x100063c0]
     CVGAMEDATABASE_API bool Load(Connection& kConnection);
+    // src: EXE [0x100063a0]
+    CVGAMEDATABASE_API bool Save(Connection& kConnection);
+    // src: EXE [0x10006450]
+    CVGAMEDATABASE_API bool operator<<(Connection& kConnection);
 
 private:
     // src: GUESS (confidence: high)

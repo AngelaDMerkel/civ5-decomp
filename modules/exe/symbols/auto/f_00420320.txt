@@ -1,0 +1,4 @@
+0x00420320 ?ForwardToParentWndProc_00420320@@YGJPAUHWND__@@IIJ@Z
+0x0093990c __imp__DefWindowProcA@16
+0x00939908 __imp__GetParent@4
+0x00939904 __imp__SendMessageA@16

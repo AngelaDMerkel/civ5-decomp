@@ -1,0 +1,11 @@
+0x00762810 ?l_GetCurrentLanguage_005e1170@@YAHPAUlua_State@@@Z
+0x00889534 _lua_createtable
+0x0088951c _lua_pushstring
+0x00889528 _lua_setfield
+0x00939144 __imp_?GetType@Language@Localization@@QBEPBDXZ
+0x00939148 __imp_?GetCurrentLanguage@Localization@@YAABVLanguage@1@XZ
+0x00939170 __imp_?GetCurrentLanguageIndex@StringDictionary@Localization@@QBEIXZ
+0x00939174 __imp_?GetStringDictionary@Localization@@YAABVStringDictionary@1@XZ
+0x0093918c __imp_?GetLanguageDisplayName@StringDictionary@Localization@@QBEPBDI@Z
+0x009997cc _s_szType
+0x009997d4 _s_szDisplayName

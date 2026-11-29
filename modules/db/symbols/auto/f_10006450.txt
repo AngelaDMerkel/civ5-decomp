@@ -1,0 +1,2 @@
+0x10006450 ??6BinaryIO@Database@@QAE_NAAVConnection@1@@Z
+0x100062e0 ?LoadOrSave@DatabaseFile_100062e0@@QAE_NPBDPAVConnection@Database@@_N@Z

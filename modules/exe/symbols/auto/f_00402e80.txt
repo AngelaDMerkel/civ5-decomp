@@ -1,0 +1,7 @@
+0x00402e80 ?ShutdownHelperLibrary_00402e80@@YAXXZ
+0x05f01cb8 ?g_helperContext_05f01cb8@@3PADA
+0x05f01cbc ?g_pfnHelperCleanup_05f01cbc@@3P6AXPAX@ZA
+0x05f01cc0 ?g_hHelperLibrary_05f01cc0@@3PAUHINSTANCE__@@A
+0x05f01ce0 ?g_dwTlsIndex_05f01ce0@@3KA
+0x00939380 __imp__FreeLibrary@4
+0x00939268 __imp__TlsFree@4

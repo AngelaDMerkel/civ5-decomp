@@ -1,0 +1,2 @@
+0x00472530 ?FindEntry@Unk_00472530@@QAEPAUNamedEntry_00472530@@PBD@Z
+0x0093982c __imp___stricmp

@@ -1,0 +1,3 @@
+0x0046d520 ?Truncate@FileStream_0046d520@@UAEXH@Z
+0x009392fc __imp__SetEndOfFile@4
+0x0093924c __imp__GetFileSize@8

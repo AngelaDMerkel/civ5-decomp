@@ -41,4 +41,6 @@ int sqlite3_bind_text16(sqlite3_stmt* pStmt, int iCol, const void* zData, int nD
 sqlite3_backup* sqlite3_backup_init(sqlite3* pDest, const char* zDestName, sqlite3* pSource, const char* zSourceName);
 int sqlite3_backup_step(sqlite3_backup* p, int nPage);
 int sqlite3_backup_finish(sqlite3_backup* p);
+int sqlite3_status(int op, int* pCurrent, int* pHighwater, int resetFlag);
+int sqlite3_db_status(sqlite3* db, int op, int* pCur, int* pHiwtr, int resetFlg);
 }

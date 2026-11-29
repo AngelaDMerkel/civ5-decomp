@@ -1,0 +1,2 @@
+0x0042e210 ?SetKeepAlive@Socket_0042e210@@QAEH_N@Z
+0x00939a68 __imp__setsockopt@20

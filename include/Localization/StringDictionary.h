@@ -48,4 +48,8 @@ private:
     unsigned int m_uiCurrentLanguageIndex; // +0x3c
 };
 
+// The DLL's one dictionary.
+// src: EXE
+CVLOCALIZATION_API const StringDictionary& GetStringDictionary();
+
 }  // namespace Localization

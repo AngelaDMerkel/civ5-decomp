@@ -1,0 +1,2 @@
+0x0055bad0 ?GetFraction@Unk_0055bad0@@QBEMXZ
+0x00a1bc68 ?g_minPositive_00a0b4ec@@3MA

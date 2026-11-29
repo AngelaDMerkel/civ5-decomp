@@ -1,0 +1,5 @@
+0x10071d30 ?GetAttributeString@XmlHandle_1000a4c0@@QAE_NAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBEI@Z
+0x10008e20 ??0Unk_10078b48@@QAE@XZ
+0x100085a0 ??1Unk_10078b48@@QAE@XZ
+0x1000a4c0 ?GetAttribute@XmlHandle_1000a4c0@@QAE_NAAU1@PBEI@Z
+0x10008de0 ?GetAsciiString@TextObj_10008480@@QAE_NAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z

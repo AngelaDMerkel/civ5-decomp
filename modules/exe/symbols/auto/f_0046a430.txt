@@ -1,0 +1,4 @@
+0x0046a430 ?Quit@Vtbl_0093e4cc@@QAEXH@Z
+0x009398e0 __imp__DestroyAcceleratorTable@4
+0x009398e8 __imp__DestroyWindow@4
+0x0093992c __imp__PostQuitMessage@4

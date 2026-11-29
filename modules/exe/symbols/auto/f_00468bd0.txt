@@ -1,0 +1,2 @@
+0x00468bd0 ?ResetEntries_00468bd0@@YAXPAUEntry_00468bd0@@I_N@Z
+0x00889ce2 _memset

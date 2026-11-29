@@ -1,0 +1,3 @@
+0x00493d60 ?Register@?$CCallback@VSteamOverlayListener_00493d10@@UGameLobbyJoinRequested_t@@$0A@@@QAEXPAVSteamOverlayListener_00493d10@@P82@AEXPAUGameLobbyJoinRequested_t@@@Z@Z
+0x00939e18 __imp__SteamAPI_UnregisterCallback
+0x00939e1c __imp__SteamAPI_RegisterCallback

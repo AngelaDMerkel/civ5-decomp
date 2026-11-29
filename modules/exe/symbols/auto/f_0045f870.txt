@@ -1,0 +1,2 @@
+0x0045f870 ?FindFirstOf_0045f870@@YAHPBD0H@Z
+0x00939774 __imp__strpbrk

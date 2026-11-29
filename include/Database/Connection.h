@@ -76,12 +76,22 @@ public:
     CVGAMEDATABASE_API void Analyze() const;
     // src: EXE [0x10003c30]
     CVGAMEDATABASE_API void Vacuum() const;
+    // src: EXE [0x10003c80]
+    CVGAMEDATABASE_API const char* CalculateMemoryStats();
     // src: EXE [0x100044a0]
     CVGAMEDATABASE_API void BeginTransaction();
     // src: EXE [0x100044b0]
     CVGAMEDATABASE_API void EndTransaction();
     // src: EXE [0x100044c0]
     CVGAMEDATABASE_API void RollbackTransaction();
+    // src: EXE [0x100044d0]
+    CVGAMEDATABASE_API void BeginDeferredTransaction();
+    // src: EXE [0x100044e0]
+    CVGAMEDATABASE_API void BeginImmediateTransaction();
+    // src: EXE [0x100044f0]
+    CVGAMEDATABASE_API void BeginExclusiveTransaction();
+    // src: EXE [0x10004500]
+    CVGAMEDATABASE_API void CommitTransaction();
     // src: EXE [0x10004510]
     CVGAMEDATABASE_API bool SetSavePoint(const char* szName);
     // src: EXE [0x10004570]

@@ -18,7 +18,10 @@ public:
     CVLOCALIZATION_API bool Compare(const char* szStr1, unsigned int uiLen1, const char* szStr2, unsigned int uiLen2, int& riResult) const;
 
 private:
-    char m_szType[0x24];               // +0x04
+    char m_szType[0x20];               // +0x04
+    // The ICU collator Compare goes through (its vtable slot 12 compares two UTF-8 pieces).
+    // src: GUESS (confidence: medium)
+    void* m_pkCollator;                // +0x24
     IPluralityRule* m_pkPluralityRule; // +0x28
     int m_unknown2c;                   // +0x2c
     char m_transforms[0x1a8];          // +0x30 the ParameterTransforms object (not modelled yet)

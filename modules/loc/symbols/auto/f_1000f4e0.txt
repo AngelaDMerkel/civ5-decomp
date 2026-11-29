@@ -1,0 +1,5 @@
+0x1000f4e0 ?FreeLanguages_1000f4e0@Localization@@YAXXZ
+0x100c5ba4 ?g_pkLanguages_100c5ba4@Localization@@3PAVLanguage@1@A
+0x100c5ba8 ?g_pkLanguagesEnd_100c5ba8@Localization@@3PAVLanguage@1@A
+0x100c5bac ?g_pkLanguagesCapacity_100c5bac@Localization@@3PAVLanguage@1@A
+0x10087990 ??3@YAXPAX@Z
