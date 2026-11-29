@@ -3,6 +3,7 @@
 #include "DatabaseAPI.h"
 #include <string>
 #include <hash_map>
+#include "StringHashCompare_10002420.h"
 
 namespace Database {
 
@@ -20,6 +21,8 @@ public:
 // src: EXE
 class Connection {
 public:
+    // src: EXE [0x10005f10]
+    CVGAMEDATABASE_API Connection();
     // src: EXE [0x10005f70]
     CVGAMEDATABASE_API Connection(const char* szFileName, int iFlags);
     // src: EXE [0x10005fe0]
@@ -107,9 +110,9 @@ private:
     // src: GUESS (confidence: high)
     std::string m_strFileName;                          // +0x04
     // src: GUESS (confidence: medium)
-    stdext::hash_map<std::string, int> m_map1;          // +0x20
+    stdext::hash_map<std::string, int, StringHashCompare_10002420> m_map1;          // +0x20
     // src: GUESS (confidence: medium)
-    stdext::hash_map<std::string, unsigned int> m_map2; // +0x4c
+    stdext::hash_map<std::string, unsigned int, StringHashCompare_10002420> m_map2; // +0x4c
     // src: GUESS (confidence: high)
     IDatabaseLogger* m_pLogger;                         // +0x78
 };

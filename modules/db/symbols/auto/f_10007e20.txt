@@ -1,0 +1,6 @@
+0x10007520 ??1Results@Database@@UAE@XZ
+0x10007cd0 ??0Results@Database@@QAE@PBD@Z
+0x10007e20 ??0SingleResult@Database@@QAE@PBD@Z
+0x10007e50 ??_GSingleResult@Database@@UAEPAXI@Z
+0x10078a34 ??_7SingleResult@Database@@6B@
+0x10001030 ??_FSingleResult@Database@@QAEXXZ

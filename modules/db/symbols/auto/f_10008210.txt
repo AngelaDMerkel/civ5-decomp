@@ -1,0 +1,2 @@
+0x10008210 ?HasColumn@Results@Database@@QAE_NPBD@Z
+0x10007e70 ?ColumnPosition@Results@Database@@QAEHPBD@Z

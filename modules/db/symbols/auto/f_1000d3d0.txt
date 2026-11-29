@@ -1,0 +1,2 @@
+0x1000d3d0 ?Get@ResultsCache@Database@@QAEPAVResults@2@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+0x10006740 ?Reset@Results@Database@@QAE_NXZ

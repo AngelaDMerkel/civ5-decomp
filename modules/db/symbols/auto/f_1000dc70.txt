@@ -1,0 +1,1 @@
+0x1000dc70 ?erase@?$_Hash@V?$_Hmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVResults@Database@@UStringHashCompare_10002420@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVResults@Database@@@std@@@2@$0A@@stdext@@@stdext@@QAEIABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z

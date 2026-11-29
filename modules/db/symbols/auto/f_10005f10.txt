@@ -1,0 +1,5 @@
+0x10005f10 ??0Connection@Database@@QAE@XZ
+0x100013d0 ?ConfigureSqlite_100013d0@@YAXXZ
+0x100482e0 _sqlite3_initialize
+0x1061b6c0 _g_bSqliteReady_1061b6c0
+0x100034e0 ?Open@Connection@Database@@QAE_NPBDH@Z

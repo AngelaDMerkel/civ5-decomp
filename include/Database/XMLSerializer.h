@@ -4,6 +4,7 @@
 #include "DatabaseAPI.h"
 #include <list>
 #include <string>
+#include <iosfwd>
 
 namespace Database {
 
@@ -22,12 +23,20 @@ public:
     CVGAMEDATABASE_API void UseTransactions(bool bUse);
     // src: EXE [0x10071740]
     CVGAMEDATABASE_API void SetPackageTag(const char* szPackageTag);
+    // src: EXE [0x10073780]
+    CVGAMEDATABASE_API void AddTableToPackageTagList(const char* szTableName);
     // src: EXE [0x100737c0]
     CVGAMEDATABASE_API void RemoveTableFromPackageTagList(const char* szTableName);
     // src: EXE [0x10073840]
     CVGAMEDATABASE_API void ClearPackageTagList();
 
 private:
+    // When the table is on the package-tag list, adds a PackageID column and the
+    // current package tag to the row being built.
+    // src: GUESS 0x10073850 (confidence: medium)
+    void AddPackageTagColumn(std::stringstream* pColumns, std::list<std::string>& values,
+        const char* szTableName, unsigned int uiTableNameLength);
+
     char m_szCurrentFileName[256];     // +0x000
     char m_szErrorMessage[512];        // +0x100
     Connection& m_db;                  // +0x300

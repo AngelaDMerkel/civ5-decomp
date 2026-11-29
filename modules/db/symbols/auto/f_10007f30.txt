@@ -1,0 +1,3 @@
+0x10007f30 ?GetBool@Results@Database@@QAE_NPBD@Z
+0x10007e70 ?ColumnPosition@Results@Database@@QAEHPBD@Z
+0x100070c0 ?GetBool@Results@Database@@QAE_NH@Z

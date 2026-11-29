@@ -1,0 +1,2 @@
+0x10007e70 ?ColumnPosition@Results@Database@@QAEHPBD@Z
+0x10007d30 ?HashColumnPositions@Results@Database@@IAEXXZ

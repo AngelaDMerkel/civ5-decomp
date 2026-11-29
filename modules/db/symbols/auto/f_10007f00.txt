@@ -1,0 +1,3 @@
+0x10007f00 ?GetText16@Results@Database@@QAEPB_WPBD@Z
+0x10007e70 ?ColumnPosition@Results@Database@@QAEHPBD@Z
+0x10044070 _sqlite3_column_text16

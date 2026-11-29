@@ -1,0 +1,6 @@
+0x10007cd0 ??0Results@Database@@QAE@PBD@Z
+0x10078a2c ??_7Results@Database@@6B@
+0x1000ecc0 ?Free_1000ecc0@@YAXPAX@Z
+0x10025040 ?DupStr_10025040@@YAPBDPAXPBD@Z
+0x100789b8 _g_alloc_100789b8
+0x10001020 ??_FResults@Database@@QAEXXZ

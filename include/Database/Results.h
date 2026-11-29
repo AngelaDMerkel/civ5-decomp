@@ -5,6 +5,12 @@
 #include <string>
 #include <hash_map>
 
+// The hash traits of Results' column-position map: a type of its own, so its _Hash
+// members are separate functions from Connection's string-to-unsigned map.
+// src: GUESS (confidence: low)
+struct StringHashCompare_10007460 : public stdext::hash_compare<std::string, std::less<std::string> > {
+};
+
 namespace Database {
 
 // src: EXE [0x10006a40]
@@ -23,12 +29,22 @@ struct Command {
     sqlite3_stmt* stmt;                // +4
 };
 
+// The command a Results object owns: starts out empty (the constructors zero it before
+// anything else) and takes a prepared Command by assignment.
+// src: GUESS (confidence: low)
+struct OwnedCommand : public Command {
+    OwnedCommand() { connection = 0; stmt = 0; }
+    OwnedCommand& operator=(const Command& kOther) { Command::operator=(kOther); return *this; }
+};
+
 class Results {
 public:
     // src: EXE [0x10006d60]
     CVGAMEDATABASE_API static void* operator new(unsigned int uiSize);
+    // src: EXE [0x10006d70]
+    CVGAMEDATABASE_API static void operator delete(void* pMem) { free(pMem); }
     // src: EXE [0x10007cd0]
-    CVGAMEDATABASE_API Results(const char* szColumns);
+    CVGAMEDATABASE_API Results(const char* szColumns = 0);
     // src: EXE [0x10007af0]
     CVGAMEDATABASE_API Results(const Results& kOther);
     // src: EXE [0x10007520]
@@ -106,22 +122,51 @@ public:
     CVGAMEDATABASE_API void GetValue(int iColumn, const wchar_t*& wszValue);
 
     CVGAMEDATABASE_API const char* GetText(const char* szColumn);
+    // src: EXE [0x10007f00]
+    CVGAMEDATABASE_API const wchar_t* GetText16(const char* szColumn);
     CVGAMEDATABASE_API int GetInt(const char* szColumn);
+    // src: EXE [0x10007f80]
+    CVGAMEDATABASE_API __int64 GetInt64(const char* szColumn);
+    // src: EXE [0x10007fb0]
+    CVGAMEDATABASE_API float GetFloat(const char* szColumn);
+    // src: EXE [0x10007ff0]
+    CVGAMEDATABASE_API double GetDouble(const char* szColumn);
+    // src: EXE [0x10007f30]
+    CVGAMEDATABASE_API bool GetBool(const char* szColumn);
+    // src: EXE [0x10008030]
+    CVGAMEDATABASE_API void GetValue(const char* szColumn, bool& bValue);
+    // src: EXE [0x10008070]
+    CVGAMEDATABASE_API void GetValue(const char* szColumn, int& iValue);
+    // src: EXE [0x100080b0]
+    CVGAMEDATABASE_API void GetValue(const char* szColumn, __int64& iValue);
+    // src: EXE [0x10008190]
+    CVGAMEDATABASE_API void GetValue(const char* szColumn, const char*& szValue);
+    // src: EXE [0x100081d0]
+    CVGAMEDATABASE_API void GetValue(const char* szColumn, const wchar_t*& wszValue);
+    // src: EXE [0x10008210]
+    CVGAMEDATABASE_API bool HasColumn(const char* szColumn);
 
     CVGAMEDATABASE_API bool SingleQuery() const;
     // src: EXE [0x10006d50]
     CVGAMEDATABASE_API void SingleQuery(bool bSingleQuery);
+
+    // Takes over a prepared statement, forgets the old column positions and, for a
+    // single-row query, steps to the first row.
+    // src: GUESS 0x10007bd0 (confidence: high)
+    bool SetCommand(const Command& cmd);
 
 protected:
     // src: EXE [0x10007d30]
     CVGAMEDATABASE_API void HashColumnPositions();
 
 private:
-    Command m_Command;                 // +0x04
+    OwnedCommand m_Command;            // +0x04
     const char* m_szColumns;           // +0x0c
+protected:
     bool m_bSingleQuery;               // +0x10
+private:
     // src: GUESS (confidence: high)
-    stdext::hash_map<std::string, unsigned int> m_columnPositions; // +0x14
+    stdext::hash_map<std::string, unsigned int, StringHashCompare_10007460> m_columnPositions; // +0x14
 };
 
 }  // namespace Database

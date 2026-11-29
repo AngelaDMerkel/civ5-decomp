@@ -1,0 +1,2 @@
+0x1000dd30 ?Clear@ResultsCache@Database@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+0x10006740 ?Reset@Results@Database@@QAE_NXZ

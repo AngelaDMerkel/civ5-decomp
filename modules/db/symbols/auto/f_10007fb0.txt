@@ -1,0 +1,3 @@
+0x10007fb0 ?GetFloat@Results@Database@@QAEMPBD@Z
+0x10007e70 ?ColumnPosition@Results@Database@@QAEHPBD@Z
+0x10043f70 _sqlite3_column_double

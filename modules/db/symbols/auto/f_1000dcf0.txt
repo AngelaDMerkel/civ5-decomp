@@ -1,0 +1,4 @@
+0x1000dcf0 ??1ResultsCache@Database@@QAE@XZ
+0x1000db30 ?Clear@ResultsCache@Database@@QAEXXZ
+0x1000cf90 ?clear@?$list@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVResults@Database@@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVResults@Database@@@std@@@2@@std@@QAEXXZ
+0x10076ab8 ??3@YAXPAX@Z
