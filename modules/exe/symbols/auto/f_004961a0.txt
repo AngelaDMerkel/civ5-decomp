@@ -1,0 +1,2 @@
+0x004961a0 ?AllocateHandlePair@DoubleArena_004961a0@@QAEPAUTraceHandlePair_004961a0@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8

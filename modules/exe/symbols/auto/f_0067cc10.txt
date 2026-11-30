@@ -1,0 +1,1 @@
+0x0067cc10 ?Allocate@ItemArena_0067cc10@@QAE_NPAPAUItem24_0067cc10@@PAII@Z

@@ -1,0 +1,2 @@
+0x00668e00 ?AllocateTriples@TraceRing_00668e00@@QAEPAUTraceTriples_00668e00@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8

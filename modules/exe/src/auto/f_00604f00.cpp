@@ -1,0 +1,54 @@
+// src: GUESS (confidence: low)
+struct ChunkNode_00604f00 {
+    unsigned char m_pad0[4];
+    // src: GUESS (confidence: low)
+    int m_iNext;                     // +0x4
+    // src: GUESS (confidence: low)
+    unsigned int m_uiCount : 31;     // +0x8
+    unsigned int m_uiFlag : 1;
+    unsigned char m_padC[0xfc - 0xc];
+};
+
+// src: GUESS (confidence: low)
+struct ChunkPool_00604f00 {
+    unsigned char m_pad0[8];
+    // src: GUESS (confidence: low)
+    ChunkNode_00604f00* m_pNodes;   // +0x8
+};
+
+// src: GUESS (confidence: low)
+struct ChunkIterator_00604f00 {
+    // src: GUESS (confidence: low)
+    ChunkPool_00604f00** m_ppPool;  // +0x0
+    // src: GUESS (confidence: low)
+    unsigned int m_uiCount;   // +0x4
+    // src: GUESS (confidence: low)
+    int m_iNode;              // +0x8
+    // src: GUESS (confidence: low)
+    unsigned int m_uiIndex;   // +0xc
+
+    ChunkIterator_00604f00& Advance();
+};
+
+// src: GUESS (confidence: low) [0x00604f00]
+ChunkIterator_00604f00& ChunkIterator_00604f00::Advance()
+{
+    ++m_uiIndex;
+    if (m_uiIndex >= m_uiCount)
+    {
+        int iNext = (*m_ppPool)->m_pNodes[m_iNode].m_iNext;
+        if (iNext == 0x0fffffff)
+        {
+            m_iNode = iNext;
+            m_uiIndex = 0;
+            m_uiCount = 0;
+        }
+        else
+        {
+            m_iNode = iNext;
+            m_uiIndex = 0;
+            m_uiCount = (*m_ppPool)->m_pNodes[iNext].m_uiCount;
+        }
+    }
+    return *this;
+}

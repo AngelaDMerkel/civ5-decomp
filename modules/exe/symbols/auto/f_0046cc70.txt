@@ -1,0 +1,2 @@
+0x0046cc70 ?Close@FileJob_0046cc70@@QAEHXZ
+0x00939248 __imp__CloseHandle@4

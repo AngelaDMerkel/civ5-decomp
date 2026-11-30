@@ -1,0 +1,2 @@
+0x00460f80 ?ReverseFind@FStringW@@QAEH_WH@Z
+0x00939780 __imp__wcsrchr

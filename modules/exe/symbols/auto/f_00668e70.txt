@@ -1,0 +1,2 @@
+0x00668e70 ?AllocatePayload@TraceRing_00668e70@@QAEPAUTracePayload_00668e70@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8

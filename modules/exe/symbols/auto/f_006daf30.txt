@@ -1,0 +1,2 @@
+0x006daf30 ?ReadLuaPathArg_006daf30@@YAXPAUlua_State@@PAULuaPathArg_006daf30@@@Z
+0x00889564 _lua_tolstring

@@ -1,0 +1,8 @@
+0x00651ea0 ?BuildOverlayProjection_00651ea0@@YAXXZ
+0x0080e784 _D3DXMatrixOrthoOffCenterRH@28
+0x00c1657c ?g_fViewLeft_00651ea0@@3MA
+0x00c16588 ?g_fViewRight_00651ea0@@3MA
+0x00c16580 ?g_fViewBottom_00651ea0@@3MA
+0x00c1658c ?g_fViewTop_00651ea0@@3MA
+0x00c26c40 ?g_kOverlayProjection_00651ea0@@3UD3DXMATRIX_00651ea0@@A
+0x00a1bd44 __real@42800000

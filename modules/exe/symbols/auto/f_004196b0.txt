@@ -1,0 +1,2 @@
+0x004196b0 ?CopyConstructStrings_004196b0@@YGXPAUWideStringArray_004196b0@@PBU1@@Z
+0x00939498 __imp_??0?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QAE@ABV01@@Z

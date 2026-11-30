@@ -52,6 +52,12 @@ public:
 
     const wchar_t* c_str() const { return m_pszData; }
 
+    // src: GUESS (confidence: medium)
+    int GetLength() const { return ((const Header*)m_pszData - 1)->m_iLength; }
+
+    // src: GUESS (confidence: medium) [0x00460f80]
+    int ReverseFind(wchar_t ch, int iEnd);
+
     // src: GUESS (confidence: high) [0x00816f60]
     void SetUTF8(const char* szText);
     // src: GUESS (confidence: high) [0x00816930]

@@ -1,0 +1,4 @@
+0x00429600 ??0WinHttpHandle_00b86290@@QAE@PBD@Z
+0x009393a0 __imp__MultiByteToWideChar@24
+0x009399dc __imp__WinHttpOpen@20
+0x00a17f28 ??_7WinHttpHandle_00b86290@@6B@

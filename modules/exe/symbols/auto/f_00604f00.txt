@@ -1,0 +1,1 @@
+0x00604f00 ?Advance@ChunkIterator_00604f00@@QAEAAU1@XZ

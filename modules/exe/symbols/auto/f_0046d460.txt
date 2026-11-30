@@ -1,0 +1,2 @@
+0x0046d460 ?Seek@FileStream_0046d460@@UAEJJK@Z
+0x00939254 __imp__SetFilePointer@16

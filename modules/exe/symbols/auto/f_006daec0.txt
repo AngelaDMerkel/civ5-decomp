@@ -1,0 +1,5 @@
+0x006daec0 ?ReadLuaPathArg_006daec0@@YAXPAUlua_State@@PAULuaPathArg_006daec0@@@Z
+0x0088952e _lua_gettop
+0x008895fa _luaL_checklstring
+0x00889546 _lua_toboolean
+0x009393a0 __imp__MultiByteToWideChar@24

@@ -1,0 +1,4 @@
+0x00669e70 ?SendTraceEvent_00669e70@@YGX_N@Z
+0x01893980 ?g_currentHandler_00669e70@@3HA
+0x01893cb0 ?g_traceHandlers_00669e70@@3PAUTraceHandler_00669e70@@A
+0x00889ce2 _memset

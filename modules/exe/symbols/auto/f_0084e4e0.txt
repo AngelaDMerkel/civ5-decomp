@@ -1,0 +1,2 @@
+0x0084e4e0 ?clear@?$vector@PAUItem_0084e4e0@@V?$allocator@PAUItem_0084e4e0@@@std@@@std@@QAEXXZ
+0x00939800 __imp__memmove_s

@@ -1,0 +1,2 @@
+0x008233a0 ?BindPair_008233a0@@YGXPAUIDevice_008233a0@@PBUResourcePair_008233a0@@@Z
+0x04001cf8 ?g_akResourceSlots_008233a0@@3PAUResourceSlot_008233a0@@A

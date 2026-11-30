@@ -1,0 +1,6 @@
+0x00407070 ?GetIttNotifyLibraryName@@YAPBDXZ
+0x060273d8 ?g_pfnIttErrorHandler@@3P6AXHPBD@ZA
+0x05f01cf0 ?g_szIttEnvBuffer@@3PADA
+0x0093926c __imp__GetEnvironmentVariableA@12
+0x00a146c4 ??_C@_0BF@GACDPIDA@INTEL_LIBITTNOTIFY32?$AA@
+0x00a146b0 ??_C@_0BB@GHDLJDEE@libittnotify?4dll?$AA@

@@ -1,0 +1,2 @@
+0x00762500 ?LuaStringStartsWith_00762500@@YAHPAUlua_State@@@Z
+0x00939668 __imp__strncmp

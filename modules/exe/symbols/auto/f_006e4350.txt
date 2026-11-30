@@ -1,0 +1,5 @@
+0x006e4350 ?RegisterLuaEvent_006e4350@@YAHPAUlua_State@@@Z
+0x0076e1e0 ?LuaEventCall_006e4350@@YAHPAUlua_State@@@Z
+0x0098899c ??_C@_08MEMEBALO@LuaEvent?$AA@
+0x009889a8 ??_C@_06BPGFKLEK@__mode?$AA@
+0x009889b0 ??_C@_01MHEDDDHA@v?$AA@

@@ -1,0 +1,1 @@
+0x005d63d0 ?SetFrom@ExtentCache_005d63d0@@QAEXPAUISizedObject_005d63d0@@@Z

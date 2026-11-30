@@ -1,0 +1,2 @@
+0x0077c8a0 ?ClearLuaTable_0077c8a0@@YAXPAUlua_State@@H@Z
+0x00889690 _lua_settable

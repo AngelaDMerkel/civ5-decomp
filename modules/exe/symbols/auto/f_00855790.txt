@@ -1,0 +1,1 @@
+0x00855790 ??$_Destroy_range@V?$allocator@UEntry_00855790@@@std@@@std@@YAXPAUEntry_00855790@@0AAV?$allocator@UEntry_00855790@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z
