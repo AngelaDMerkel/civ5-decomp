@@ -1314,3 +1314,18 @@ def test_manage_import_moves_library_ranges(srv, tmp_path, monkeypatch, capsys):
     assert "library openssl: moved 1 functions" in capsys.readouterr().out
     libs = {r["addr"]: r["lib"] for r in db.q("SELECT addr, lib FROM functions WHERE addr<=0x401020")}
     assert libs == {0x401000: "", 0x401010: "openssl", 0x401020: ""}
+
+
+def test_library_twins_in_the_legacy_view(srv):
+    _base, db = srv
+    row = {"size": 16, "name": "F", "conv": "stack", "depth": 0, "ready": 1, "queue_pos": 0}
+    db.import_functions([{**row, "addr": 0x500000, "cluster": 0x500000},
+                         {**row, "addr": 0x500010, "cluster": 0x500010}], module="exe-2014")
+    with db.tx():
+        db.conn.execute("UPDATE functions SET twin_addr=0x500000 WHERE module='exe' AND addr=0x401000")
+        db.conn.execute("UPDATE functions SET twin_addr=0x500010 WHERE module='exe' AND addr=0x401010")
+    db.set_libraries({0x401000: "openssl"})
+    assert db.set_library_twins("exe") == {"exe-2014": 1}
+    libs = {r["addr"]: r["lib"] for r in db.q("SELECT addr, lib FROM functions WHERE module='exe-2014'")}
+    assert libs == {0x500000: "openssl", 0x500010: ""}
+    assert db.set_library_twins("exe") == {"exe-2014": 0}              # nothing left to do

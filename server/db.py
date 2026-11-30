@@ -740,6 +740,24 @@ class DB:
                              module=module)
         return changes
 
+    def set_library_twins(self, module=DEFAULT_MODULE):
+        """A legacy build of `module` (exe-2014) holds the same libraries: each of its
+        functions that is the twin (twin_addr) of one of `module`'s library functions takes
+        that `lib` too, so library code leaves the legacy view's game totals the same way.
+        Returns {legacy module: functions changed}."""
+        out = {}
+        with self.tx():
+            for legacy, (base, _build) in LEGACY.items():
+                if base != module:
+                    continue
+                out[legacy] = self.conn.execute(
+                    "UPDATE functions SET lib=(SELECT b.lib FROM functions b WHERE b.module=? "
+                    "AND b.twin_addr=functions.addr AND b.lib<>'' LIMIT 1), updated=? "
+                    "WHERE module=? AND lib='' AND addr IN "
+                    "(SELECT twin_addr FROM functions WHERE module=? AND lib<>'' AND twin_addr IS NOT NULL)",
+                    (module, time.time(), legacy, module)).rowcount
+        return out
+
     def apply_merges(self, merges, module=DEFAULT_MODULE):
         """Boundary fixes (boundary_overrides.txt): [{"addr", "size", "absorbed": [addr],
         "new": bool}]. The function at addr now spans `size` bytes; each absorbed entry was

@@ -526,6 +526,10 @@ def library_objects(quiet=False):
     machine or CI job without it matches exactly what it did before."""
     from binfmt import CoffObject
     out = []
+    if M.legacy:
+        # a library's symbols and local addresses are the current build's; a legacy build
+        # (view-only) would need its own `lib identify`, so it's matched without libraries
+        return out
     for spec in sorted((M.root / "libs").glob("*/lib.json")):
         name = spec.parent.name
         comp = json.loads(spec.read_text())["compiler"]

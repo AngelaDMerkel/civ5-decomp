@@ -1,2 +1,0 @@
-0x008a3370 ?GetConst_00b4c4e0@@YAPBHXZ
-0x009ddfb8 ?g_Const_00b4c4e0@@3HB

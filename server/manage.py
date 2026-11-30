@@ -119,6 +119,9 @@ def cmd_import(db, args):
     if resized or removed:
         print(f"boundary fixes: {resized} resized, {removed} split-off pieces removed")
     report_libraries(db.set_libraries(libs, module=module), "moved")
+    for legacy, n in db.set_library_twins(module).items():
+        if n:
+            print(f"{legacy}: {n} twins of library functions moved out of game scope too")
     cmd_verify(db, args)
 
 

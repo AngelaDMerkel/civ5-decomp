@@ -1,2 +1,0 @@
-0x008a20c0 ?ClearBuffer_0093ed10@@YAXPAX@Z
-0x00889ce2 _memset

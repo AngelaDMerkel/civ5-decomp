@@ -123,13 +123,17 @@ build. Nobody hand-writes OpenSSL.
   - fnv_decomp instead keeps linked libraries *in scope* and counts them in its 100%. To match that, the
     category could become one the queue skips but the main totals count. Either works with the rest.
 
-### 5. Hand-matched duplicates
+### 5. Hand-matched duplicates (done)
 
-- The 130 `src/auto/` files that are really OpenSSL get removed in the same change that makes the library match
-  them. Otherwise two definitions claim one address. Their symbols in `symbols/auto/` go too, replaced by
-  `symbols/libs/openssl.txt`.
-- That deletes other people's matches, so it's a maintainer decision. The credit stays in git history and on the
-  server.
+- The 130 `src/auto/` files that were really OpenSSL (one function each, all under GUESS names) and their 130
+  `symbols/auto/` files are gone, and so is `include/Unk_00939b20.h`, which only one of them used. Nothing else
+  referenced their names. Their addresses are matched by the library build now, so no match is lost: a
+  CI-style run has every address the committed `status.csv` lists as MATCH still matching. Their credit stays
+  in git history and on the server, where they stay `matched` with their original contributors.
+- Legacy view (`exe-2014`): libraries are left out of legacy builds, since their symbols and local addresses
+  are the current build's. The server's import also moves the 2014 twins (`twin_addr`) of library functions
+  out of that view's game totals (`set_library_twins`), including the ones the first CI run with the library
+  sent. None of the 130 was MATCH in the committed 2014 status, so the 2014 check loses nothing.
 
 ### 6. CI and the hybrid build (built)
 
@@ -161,9 +165,8 @@ build. Nobody hand-writes OpenSSL.
    `symbols/libs/openssl.txt`, `tests/test_libs.py`.
 3. **Done:** library objects in the link and compare, file statics, library-local addresses, the
    functions Ghidra missed, two-switch tables, status and the PROGRESS line.
-4. Retire the 130 hand-matched duplicates.
-5. **Done locally:** CI (`vc2005.sh`, `verify.yml`) and the hybrid build. The CI steps get their first real
-   run on the next push; they fail soft.
+4. **Done:** the 130 hand-matched duplicates retired; libraries left out of legacy views.
+5. **Done:** CI (`vc2005.sh`, `verify.yml`) and the hybrid build. CI's first run with it matched all 1,298.
 
 ### 7. Claim server (`server/`)
 

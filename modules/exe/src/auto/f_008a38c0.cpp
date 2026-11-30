@@ -1,8 +1,0 @@
-// Returns the address of a read-only global object.
-
-extern const int g_Const_00b4c6b0;
-
-const int* GetConst_00b4c6b0()
-{
-    return &g_Const_00b4c6b0;
-}
