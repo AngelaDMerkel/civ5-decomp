@@ -1,0 +1,3 @@
+0x00625d50 ?HasKnownPrefix_00625d50@@YA_NPBD@Z
+0x00968e38 ?g_szPrefixA_00968e38@@3QBDB
+0x00968e40 ?g_szPrefixB_00968e40@@3QBDB

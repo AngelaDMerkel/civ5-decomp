@@ -1,0 +1,1 @@
+0x004c27b0 ??$_Uninit_copy@PBUSample_004c27b0@@PAU1@@std@@YAPAUSample_004c27b0@@PBU1@0PAU1@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z

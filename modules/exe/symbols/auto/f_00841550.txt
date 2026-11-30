@@ -1,0 +1,1 @@
+0x00841550 ?GetSeconds@Timer_00841550@@UAENXZ

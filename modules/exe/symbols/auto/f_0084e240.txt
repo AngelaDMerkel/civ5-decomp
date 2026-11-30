@@ -1,0 +1,2 @@
+0x0084e240 ?RenderItems@Renderer_0084e240@@QAEXXZ
+0x05df4810 ?g_uDisabledPasses_05df4810@@3EA

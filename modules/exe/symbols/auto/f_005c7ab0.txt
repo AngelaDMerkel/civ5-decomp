@@ -1,0 +1,1 @@
+0x005c7ab0 ?GetTotal0c@EntryList_005c7a50@@QBEHXZ

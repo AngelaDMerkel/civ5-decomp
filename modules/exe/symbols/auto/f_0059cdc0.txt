@@ -1,0 +1,1 @@
+0x0059cdc0 ?AllocText@FrameAllocator_004c4620@@QAEPAUFrameTextCommand_004c4620@@XZ

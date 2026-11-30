@@ -1,0 +1,4 @@
+0x00497410 ?AllocTrace_00497410@@YAPAXXZ
+0x00939414 __imp__InterlockedExchangeAdd@8
+0x01893980 ?g_currentHandler_00668db0@@3HA
+0x01894600 ?g_traceRings_00668db0@@3PAUTraceRing_00668db0@@A

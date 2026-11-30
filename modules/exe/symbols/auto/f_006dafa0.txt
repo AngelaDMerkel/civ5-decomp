@@ -1,0 +1,3 @@
+0x006dafa0 ?ReadNamedId_006dafa0@@YAXPAUlua_State@@PAUNamedId_006dafa0@@@Z
+0x0088954c _lua_tointeger_0088954c
+0x00889564 _lua_tolstring

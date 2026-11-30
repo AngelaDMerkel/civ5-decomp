@@ -1,0 +1,2 @@
+0x004b20d0 ?DestroyRange_004b20d0@@YAXPAUTextSet_004b20d0@@0@Z
+0x00939598 __imp_??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ

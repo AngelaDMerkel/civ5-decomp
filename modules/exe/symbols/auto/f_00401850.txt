@@ -1,0 +1,2 @@
+0x00401850 ?TryLock@SpinLock_00401850@@QAE_NXZ
+0x00b420cc ?g_pfnOnLock_00b420cc@@3P6AXPAVSpinLock_00401850@@@ZA

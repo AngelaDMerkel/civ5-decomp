@@ -1,0 +1,2 @@
+0x0058b580 ?IsNotReserved_0058b580@@YA_NPBD@Z
+0x00a2ca28 ?g_apszReserved_00a2ca28@@3QBQBDB

@@ -1,0 +1,6 @@
+0x0048ba90 ?GetInstance_0048ba90@@YAPAU?$StaticRef_00b897ec@VRegistered_0048ba90@@@@XZ
+0x06027f8c ?$S1@?1??GetInstance_0048ba90@@YAPAU?$StaticRef_00b897ec@VRegistered_0048ba90@@@@XZ@4IA
+0x06027f78 ?s_kInstance@?1??GetInstance_0048ba90@@YAPAU?$StaticRef_00b897ec@VRegistered_0048ba90@@@@XZ@4VRegistered_0048ba90@@A
+0x06027f74 ?s_kRef@?1??GetInstance_0048ba90@@YAPAU?$StaticRef_00b897ec@VRegistered_0048ba90@@@@XZ@4U2@A
+0x00a1b7b0 ??_7Registered_0048ba90@@6B@
+0x00a1b4fc ??_7StaticLink_00b897ec@@6B@

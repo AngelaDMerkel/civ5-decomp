@@ -1,0 +1,2 @@
+0x007bd4b0 ?SetPointSize@FontHolder_00638ed0@@UAEXH@Z
+0x009391e4 __imp__GetObjectA@12

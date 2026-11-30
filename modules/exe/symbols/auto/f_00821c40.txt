@@ -1,0 +1,2 @@
+0x00821c40 ?SetParams_00821c40@@YGXHPBUParams_00821c40@@@Z
+0x02ea0e28 ?g_aParams_02ea0e28@@3PAUParams_00821c40@@A
