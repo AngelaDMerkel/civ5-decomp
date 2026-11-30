@@ -1,0 +1,2 @@
+0x00656530 ?AllocVec4@TraceRing_00656530@@QAEPAUTraceVec4_00656530@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8

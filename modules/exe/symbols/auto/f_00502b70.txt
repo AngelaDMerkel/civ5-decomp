@@ -1,0 +1,3 @@
+0x00502b70 ??0ColorParam_00502b70@@QAE@HABUColorRGBA8_00502b70@@@Z
+0x00a1bc98 __real@3b808081
+0x00a1bc70 __real@4f800000

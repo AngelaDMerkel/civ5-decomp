@@ -1,0 +1,13 @@
+0x006f5d80 ?SetCallableMetatable_006f5d80@@YAXPAUlua_State@@@Z
+0x006e8eb0 ?l_CallWrapper_0073b5c0@@YAHPAUlua_State@@@Z
+0x00889534 _lua_createtable
+0x0088951c _lua_pushstring
+0x008895b8 _lua_pushnil
+0x0088955e _lua_rawset
+0x00889582 _lua_getfield
+0x0088956a _lua_pushcclosure
+0x008895dc _lua_setmetatable
+0x00991608 ?g_str_newindex_00991608@@3QBDB
+0x00991614 ?g_str_metatable_00991614@@3QBDB
+0x00991620 ?g_str_call_00991620@@3QBDB
+0x00991628 ?g_str_Call_00991628@@3QBDB

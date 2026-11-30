@@ -80,6 +80,8 @@ public:
     CVGAMEDATABASE_API bool Step();
     // src: EXE [0x10006770]
     CVGAMEDATABASE_API bool TryReset();
+    // src: EXE [0x10006ea0]
+    CVGAMEDATABASE_API bool Execute();
     // src: EXE [0x10006f30]
     CVGAMEDATABASE_API bool TryExecute();
     // src: EXE

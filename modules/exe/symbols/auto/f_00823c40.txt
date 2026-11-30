@@ -1,0 +1,2 @@
+0x00823c40 ?PollLatest@QueryRing_00823c40@@QAEIPAX@Z
+0x02ea1444 ?g_pImmediateContext_02ea1444@@3PAUID3D11DeviceContext@@A

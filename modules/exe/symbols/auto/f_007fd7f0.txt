@@ -1,0 +1,1 @@
+0x007fd7f0 ?GetCategory_007fd7f0@@YAHPAUClassifiedObject_007fd7f0@@@Z

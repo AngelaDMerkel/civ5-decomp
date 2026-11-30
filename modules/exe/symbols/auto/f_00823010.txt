@@ -1,0 +1,6 @@
+0x00823010 ?Check@TableQuery_00823010@@QAE_NHHH@Z
+0x04adb064 ?g_tableA_04adb064@@3PAUTableA_00823010@@A
+0x05baf480 ?g_tableB_05baf480@@3PAURowB_00823010@@A
+0x02cdaea0 ?g_tableC_02cdaea0@@3PAY0BN@UCellC_00823010@@A
+0x02e96d78 ?g_flagsX_02e96d78@@3PAHA
+0x02e96d00 ?g_flagsY_02e96d00@@3PAHA

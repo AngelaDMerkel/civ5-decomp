@@ -1,0 +1,2 @@
+0x004b1b30 ?CopyRecordsBackward_004b1b30@@YAPAUStringRecord_004b1b30@@PAU1@00@Z
+0x009395b4 __imp_??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z

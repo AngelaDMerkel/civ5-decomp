@@ -1,0 +1,13 @@
+0x0076e330 ?RegisterLuaEventFactory_0076e330@@YAXPAUlua_State@@@Z
+0x0076e260 ?LuaEventFactory_Index_0076e260@@YAHPAUlua_State@@@Z
+0x00889582 _lua_getfield
+0x0088957c _lua_type
+0x00889576 _lua_settop
+0x00889534 _lua_createtable
+0x00889570 _lua_pushvalue
+0x00889528 _lua_setfield
+0x0088951c _lua_pushstring
+0x0088956a _lua_pushcclosure
+0x0088955e _lua_rawset
+0x0099d060 ??_C@_0BA@BMOKCPDI@LuaEventFactory?$AA@
+0x0099d070 ??_C@_07NHABFFHN@__index?$AA@

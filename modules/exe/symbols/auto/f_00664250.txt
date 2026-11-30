@@ -1,0 +1,3 @@
+0x00664250 ?MakeHexBasis_00664250@@YAPAUHexBasis_00664250@@PAU1@H@Z
+0x0096dc64 ?g_hexDirOffsets_0096dc64@@3QBHB
+0x00889ce2 _memset

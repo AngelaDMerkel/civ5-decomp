@@ -1,0 +1,1 @@
+0x00595f90 ?InsertBefore@NodeList_00595f90@@QAEXHH@Z

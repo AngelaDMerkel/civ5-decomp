@@ -1,0 +1,9 @@
+0x0000408070 ?ActivateMod@ModsDatabase_00408070@@QAE_NPBDH@Z
+0x0093912c __imp_??0Results@Database@@QAE@PBD@Z
+0x00939070 __imp_?Execute@Connection@Database@@QBE_NAAVResults@2@PBDH@Z
+0x00939054 __imp_?Bind@Results@Database@@QAE_NHPBD_N@Z
+0x00939038 __imp_?Bind@Results@Database@@QAE_NHH@Z
+0x00939090 __imp_?Execute@Results@Database@@QAE_NXZ
+0x0093905c __imp_?Reset@Results@Database@@QAE_NXZ
+0x00939084 __imp_??1Results@Database@@UAE@XZ
+0x00a158e8 ??_C@_0DO@ILLGABDK@UPDATE?5Mods?5Set?5Activated?5?$DN?51?5WH@

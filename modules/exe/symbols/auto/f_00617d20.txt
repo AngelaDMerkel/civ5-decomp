@@ -1,0 +1,1 @@
+0x00617d20 ?Read@UnitFlagReader_00617d20@@QAEXPAUUnitState_00617d20@@PAUUnitFlags_00617d20@@@Z
