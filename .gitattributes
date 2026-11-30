@@ -1,0 +1,3 @@
+# Vendored third-party source (modules/<id>/libs/*/source/) stays byte for byte the
+# vendor's: no line-ending conversion on checkout or commit (UPSTREAM.json has its hashes).
+modules/*/libs/*/source/** -text

@@ -25,6 +25,14 @@
   },
   "ghidra_version": "10.3.2",
   "msvc_version": "15.00.30729.01",
+  "compilers": {
+    "vc8": {
+      "version": "14.00.50727.762",
+      "local_key": "msvc8_bin",
+      "include": "INCLUDE",
+      "about": "VS2005 SP1, for statically linked libraries built with it (modules/<id>/libs/*/lib.json). From Microsoft's Windows SDK for Vista Feb 2007 Update ISO: Setup/WinSDKCompiler-x86.msi"
+    }
+  },
   "cflags": [
     "/nologo",
     "/c",

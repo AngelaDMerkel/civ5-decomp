@@ -1328,9 +1328,15 @@ def cmd_setup(args):
     return setup_env.run(args)
 
 
+def cmd_lib(args):
+    """Statically linked libraries rebuilt from their own source (tools/libbuild.py)."""
+    import libbuild
+    return libbuild.cmd_lib(args, M, CFG, GAME_EXE)
+
+
 # commands that need the game exe and the toolchain from `c5d setup`
 NEEDS_SETUP = {"env", "analyze", "dump", "match", "scope", "queue", "task", "agent", "build",
-               "fingerprint", "classes"}
+               "fingerprint", "classes", "lib"}
 
 
 # what a legacy build (--build 2014) can do: it's view-only, checked in fingerprint mode
@@ -1375,6 +1381,8 @@ def main():
     s.add_argument("--game", help="folder containing CivilizationV_DX11.exe (default: search Steam libraries)")
     s.add_argument("--ghidra", help="Ghidra install folder (default: search common places)")
     s.add_argument("--msvc", help="folder containing the VC++ 2008 cl.exe (default: search common places)")
+    s.add_argument("--vc8", help="optional: folder containing the VS2005 SP1 cl.exe (14.00.50727.762), "
+                   "for libraries built with it (c5d lib)")
     s.add_argument("--no-install", action="store_true", help="don't pip-install missing Python packages")
     s.add_argument("--sdk-headers", action="store_true", help="also fetch the Civ V SDK headers (git)")
     s.add_argument("--skip-test", action="store_true", help="skip the test match at the end")
@@ -1466,6 +1474,13 @@ def main():
                     help="without --remote: claim only on this machine (see `task --local`)")
     ag.set_defaults(fn=cmd_agent)
     sub.add_parser("status", help="write PROGRESS.md").set_defaults(fn=cmd_status)
+    lb = sub.add_parser("lib", help="statically linked libraries built from their own source: "
+                        "`lib build <name>`, `lib identify <name>` (see docs/openssl-rebuild.md)")
+    lb.add_argument("action", choices=["build", "identify"])
+    lb.add_argument("name", help="a library in modules/<id>/libs/, e.g. openssl")
+    lb.add_argument("--force", action="store_true", help="build: recompile even if nothing changed")
+    lb.add_argument("--build-first", action="store_true", help="identify: run `lib build` first")
+    lb.set_defaults(fn=cmd_lib)
     ex = sub.add_parser("exports", help="write the module's exported names to "
                         "modules/<id>/symbols/exports.txt (DLLs export their C++ classes)")
     ex.set_defaults(fn=cmd_exports)

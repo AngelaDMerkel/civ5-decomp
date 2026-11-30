@@ -374,6 +374,29 @@ def step_msvc(rep, cfg, arg):
     return {}
 
 
+def step_vc8(rep, cfg, arg):
+    """Optional: the VS2005 SP1 compiler for libraries built with it (tools/libbuild.py).
+    Checked only when --vc8 is given or one is already configured."""
+    comp = cfg.get("compilers", {}).get("vc8")
+    if not comp or not (arg or cfg.get(comp["local_key"])):
+        return {}
+    print("Library compiler (VS2005 SP1, optional)")
+    b = normalise_msvc(arg) if arg else Path(cfg[comp["local_key"]])
+    banner = cl_banner(b)
+    if banner is None:
+        rep.bad("vc8 cl.exe", f"no cl.exe in {b}", "pass --vc8 \"<folder containing the VS2005 SP1 cl.exe>\"")
+        return {}
+    if f"Version {comp['version']} for 80x86" not in banner:
+        rep.bad("vc8 cl.exe", f"{b}: {banner}", f"needs cl {comp['version']} (see docs/openssl-rebuild.md)")
+        return {}
+    if not (b.parent / comp.get("include", "INCLUDE") / "stdio.h").is_file():
+        rep.bad("vc8 headers", f"no {comp.get('include', 'INCLUDE')}/stdio.h next to {b}",
+                "use the whole VC folder from WinSDKCompiler-x86.msi")
+        return {}
+    rep.ok("vc8 cl.exe", f"{banner.split('Compiler ')[-1]} at {b}")
+    return {comp["local_key"]: b.as_posix()}
+
+
 def step_sdk_headers(rep, clone):
     print("Civ V SDK headers (optional: only `tools/sdk_vtables.py` uses them)")
     inc = ROOT / "third_party" / "Community-Patch-DLL" / "CvGameCoreDLLUtil" / "include"
@@ -459,6 +482,7 @@ def run(args):
     found.update(step_game(rep, cfg, args.game))
     found.update(step_ghidra(rep, cfg, args.ghidra))
     found.update(step_msvc(rep, cfg, args.msvc))
+    found.update(step_vc8(rep, cfg, getattr(args, "vc8", None)))
     if found:
         config.save_local(found)
         print(f"\n  saved {', '.join(k for k in found)} to config.local.json\n")

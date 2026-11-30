@@ -39,61 +39,56 @@ build. Nobody hand-writes OpenSSL.
 
 ## Design
 
-### 1. A "vendored library" spec per module
+### 1. The library spec and its source (built)
 
-`modules/exe/libs/openssl/lib.json` (new; one per library, so it can be reused later, e.g. for zlib):
+`modules/exe/libs/openssl/` holds everything about the library:
 
-```json
-{
-  "name": "openssl",
-  "version": "0.9.8l",
-  "source": {"url": "https://www.openssl.org/source/old/0.9.x/openssl-0.9.8l.tar.gz",
-             "sha256": "ecd054e9eed2e9c1620ba15257e6fc4d882c9a4aea663d23b769e2138de8c91a"},
-  "compiler": "vc8",
-  "configure": [["perl", "Configure", "VC-WIN32"], ["perl", "util/mkfiles.pl", ">", "MINFO"],
-                ["perl", "util/mk1mf.pl", "no-asm", "VC-WIN32", ">", "ms/nt.mak"]],
-  "makefile": "ms/nt.mak",
-  "range": ["0x0088b000", "0x008e6c20"]
-}
-```
+- **`lib.json`:** `name`, `version`, `upstream` (archive URL + SHA-256), `source`, `compiler` (`vc8`), `cflags`
+  (nt.mak's `CFLAG` + `LIB_CFLAG` with its `-Iinc32 -Itmp32`, verbatim, `/WX` included), `copy` (the 85 header
+  copies nt.mak makes into `inc32/openssl/` and `tmp32/`), `files` (the 288 `.c` files whose objects the exe
+  links), and `range`. Generated once from the configured `ms\nt.mak`, so nothing about OpenSSL's build was
+  retyped by hand.
+- **`source/`:** the 288 `.c` files, the 92 headers they include, `LICENSE` and `README`, all unaltered from the
+  tarball, except `crypto/opensslconf.h`, which is `perl Configure VC-WIN32`'s output. `source/UPSTREAM.json`
+  records the archive's hashes, every kept file's SHA-256, and for the generated file the command, its own hash
+  and the official one. 382 files, 4.7 MB.
+  - It isn't in `third_party/` as first planned, because that folder is git-ignored here (it holds fetched SDK
+    headers). Kept next to its spec, it's tracked without a `.gitignore` exception.
+  - `.gitattributes` marks it `-text`, so git never changes its line endings, and `tests/test_libs.py` fails
+    if any file differs from its recorded hash or isn't listed.
+- **Patches:** none needed. Firaxis didn't change OpenSSL's source.
 
-- **Source, two options:**
-  - (a) *Vendor it like fnv_decomp's zlib:* `third_party/openssl-0.9.8l/` keeps only the files the exe uses,
-    unaltered, plus an `UPSTREAM.json` with the tarball's SHA-256 and every kept file's SHA-256. Any Firaxis
-    change goes in `patches/`. That's simpler for CI and reviewable in the repo. It's a few MB; the full tree is 20 MB.
-  - (b) *Fetch it:* check it against the pinned SHA-256 at build time, like `.github/ci/vc2008.sh`. Less in the
-    repo, but one more download in CI.
-  - Recommendation: (a). It's the proven pattern, and `third_party/` already exists here. The official SHA-1/MD5
-    match; the SHA-256 is our own, computed from the verified file.
-- **Flags and files:** read from the generated `nt.mak`, so nothing about OpenSSL's build is duplicated by hand.
-  Each library file gets compiled; the linker keeps only what the exe uses.
-- **Patches:** if Firaxis changed OpenSSL's config (some of the unpaired functions may show that), the difference
-  goes in `modules/exe/libs/openssl/patches/*.diff`, reviewed like source.
+### 2. A second compiler: `vc8` (built)
 
-### 2. A second compiler: `vc8`
-
-- `config.json` gains a `compilers` table: `vc9` (today's, the default) and `vc8`. `config.local.json` gains
-  `msvc8_bin`, which `c5d setup` finds or fetches.
-- **Fetch, as fnv_decomp does:** Microsoft's own *Windows SDK for Vista, Feb 2007 Update* DVD ISO
+- `config.json` `compilers.vc8`: version 14.00.50727.762, local key `msvc8_bin`, its CRT headers in `INCLUDE`
+  next to `Bin`. `python tools/c5d.py setup --vc8 "<VC\Bin folder>"` checks the banner and headers and saves
+  `msvc8_bin` in `config.local.json`. It's optional: only `c5d lib` needs it.
+- **Where it comes from, as in fnv_decomp:** Microsoft's own *Windows SDK for Vista, Feb 2007 Update* DVD ISO
   (download.microsoft.com, 1.24 GB, SHA-256 `f544c8ec782921a64ffed4b41206aa3d6e16d0cf47c78a5bc26308ae0c2251ea`).
-  Its `WinSDKCompiler-x86.msi` holds cl 14.00.50727.762 (VS2005 SP1). fnv_decomp's `.github/ci/compilers.sh vc8`
-  extracts it with 7-Zip + msiextract, then pins a digest of the unpacked tree. That's an official source, and
-  better than an archive.org copy. The archive.org Express `VC.iso` (RTM, cl .42) stays useful locally for
-  checking RTM against SP1.
-- **RTM or SP1: settled, SP1.** RTM matches a strict subset of what SP1 matches.
-- **Headers:** VS2005 Express ships no Windows SDK. Use the WinSDK headers we already have; OpenSSL only needs
-  `windows.h`/`winsock`, which affect declarations, not codegen. Record it if that turns out wrong.
-- `objcache` already keys entries on the compiler, so vc8 objects cache separately.
+  `Setup\WinSDKCompiler-x86.msi` (Microsoft-signed) holds the compiler. On Windows, mount the ISO and run
+  `msiexec /a "<drive>:\Setup\WinSDKCompiler-x86.msi" /qn TARGETDIR=<dir>`; that unpacks files only, and
+  `<dir>\VC\Bin` is the folder to pass. On Linux CI: 7-Zip + msiextract, as fnv_decomp's `compilers.sh vc8` does.
+- **Headers:** the compiler's own CRT headers, then the Windows SDK headers the VC9 setup already has (they only
+  declare; OpenSSL needs `windows.h`/`winsock`).
 
-### 3. `c5d lib` (new `tools/libbuild.py`)
+### 3. `c5d lib` (built, `tools/libbuild.py`)
 
-- `c5d lib build openssl`: fetch, verify, extract (safe: no absolute or `..` paths; symlinks become copies),
-  configure, compile with `vc8` into `build/exe/libs/openssl/obj/`. Cached by source hash + compiler + flags.
-- `c5d lib identify openssl`: the relocation-masked comparison against the exe range (the script that produced the
-  numbers above), plus fuzzy pairing for the rest. It writes **`modules/exe/symbols/libs/openssl.txt`**
-  (`0x<addr> _SSL_read`, one line per exact unambiguous match), and the ambiguous ones are resolved by their
-  references. This file is committed; it's ordinary symbol data.
-- After that, matching uses the normal machinery, so references are checked too, not just bytes.
+- `c5d lib build openssl`: copies `source/` into `build/exe/libs/openssl/tree/`, makes nt.mak's header copies,
+  and compiles every file with the tree as working directory and a `.\crypto\...\x.c` path, as nt.mak does
+  (the paths end up in `__FILE__` strings in the exe). Objects go to `build/exe/libs/openssl/obj/`. It rebuilds
+  only when the compiler banner, `lib.json` or a source file changes.
+- `c5d lib identify openssl`: names every function of the library in the exe and writes
+  **`modules/exe/symbols/libs/openssl.txt`** (generated, committed; loaded like any symbol file). The functions
+  are the ones `scope.csv` puts in the `openssl` category. Names come, in order of strength, from:
+  1. bytes (relocated bytes masked, switch tables included); where byte-identical candidates remain, the data
+     each one points at (its tables and strings) compared with the exe's
+  2. references: an identified function's calls say which address their callee has; and a candidate is dropped
+     when one of its own calls lands on a function known under another name
+  3. link order: the linker keeps each object's functions together and in order
+
+  Then it checks every reference between library functions against the exe.
+- **Result: 1,246 of 1,246 named; 6,460 references agree, 0 don't.** One pair, `ec_GFp_mont_group_finish`
+  and `_clear_finish`, has identical bodies in one object, so only link order tells them apart.
 
 ### 4. Matching, status and scope
 
@@ -134,7 +129,8 @@ build. Nobody hand-writes OpenSSL.
    needed for CI.
 1. **Done:** scope override for the range, plus the server's `lib` column, set on import (`manage.py import
    [--dry-run]` reads `scope.csv` next to the queue).
-2. Compiler table + `vc8` setup + `c5d lib build/identify` + `symbols/libs/openssl.txt`.
+2. **Done:** compiler table + `setup --vc8`, the vendored source, `c5d lib build/identify`,
+   `symbols/libs/openssl.txt`, `tests/test_libs.py`.
 3. Link/compare support for library objects, status and PROGRESS line.
 4. Retire the 130 hand-matched duplicates.
 5. CI (`vc2005.sh`, tarball cache) and the hybrid build.
