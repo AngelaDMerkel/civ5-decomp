@@ -11,6 +11,12 @@
 struct StringHashCompare_10007460 : public stdext::hash_compare<std::string, std::less<std::string> > {
 };
 
+namespace Database { struct Command; }
+// src: GUESS 0x10002ce0 (confidence: high)
+void FinalizeCommand_10002ce0(Database::Command* pCmd);
+// src: GUESS 0x1000ecc0 (confidence: low)
+void Free_1000ecc0(void* p);
+
 namespace Database {
 
 // src: EXE [0x10006a40]
@@ -48,7 +54,21 @@ public:
     // src: EXE [0x10007af0]
     CVGAMEDATABASE_API Results(const Results& kOther);
     // src: EXE [0x10007520]
+#ifdef CVGAMEDATABASE_BUILD
+    // Inline in the DLL: its vector deleting destructor (0x10007670) inlines it.
+    CVGAMEDATABASE_API virtual ~Results()
+    {
+        if (m_Command.stmt != 0) {
+            FinalizeCommand_10002ce0(&m_Command);
+        }
+        if (m_szColumns != 0) {
+            Free_1000ecc0((void*)m_szColumns);
+        }
+        m_szColumns = 0;
+    }
+#else
     CVGAMEDATABASE_API virtual ~Results();
+#endif
     // src: EXE [0x100066f0]
     CVGAMEDATABASE_API virtual const char* GetColumns() const;
 

@@ -8,6 +8,10 @@
 
 #ifndef CVGAMEDATABASE_API
 #define CVGAMEDATABASE_API __declspec(dllimport)
+#else
+// Set only while compiling the DLL itself: headers use it for inline bodies that call
+// DLL-internal helpers the exe can't link against.
+#define CVGAMEDATABASE_BUILD 1
 #endif
 
 struct sqlite3;

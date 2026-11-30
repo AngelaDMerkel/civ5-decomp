@@ -1,24 +1,6 @@
 // c5d-cflags: -/GL -/EHsc
+// Results::~Results is defined inline in Database/Results.h: the DLL inlines it into the
+// array branch of the vector deleting destructor (0x10007670), which the compiler only
+// does for an inline destructor. Being exported, its out-of-line copy is emitted here.
 #define CVGAMEDATABASE_API __declspec(dllexport)
 #include "Database/Results.h"
-
-// src: GUESS (confidence: low)
-struct Command_10002ce0;
-// src: GUESS 0x10002ce0 (confidence: high)
-void FinalizeCommand_10002ce0(Command_10002ce0* cmd);
-// src: GUESS (confidence: low)
-void Free_1000ecc0(void* p);
-
-namespace Database {
-
-Results::~Results() {
-    if (m_Command.stmt != 0) {
-        FinalizeCommand_10002ce0(reinterpret_cast<Command_10002ce0*>(&m_Command));
-    }
-    if (m_szColumns != 0) {
-        Free_1000ecc0((void*)m_szColumns);
-    }
-    m_szColumns = 0;
-}
-
-}  // namespace Database
