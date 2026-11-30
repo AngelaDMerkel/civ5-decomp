@@ -23,6 +23,25 @@ UNRESOLVED_RE = re.compile(r'unresolved external symbol (?:"[^"]*" \((\S+)\)|(\S
 MAP_RE = re.compile(r"^\s*[0-9a-fA-F]{4}:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+(?:f\s+)?(?:i\s+)?(\S*)")
 
 
+class _Names(dict):
+    """name -> address in the test link. A name that several objects define at different
+    addresses (file statics: OpenSSL has a static `init` in every m_*.c) resolves to the
+    copy in `prefer`, an object file name, when that's set (cmd_match sets it to the object
+    whose functions it is comparing); otherwise to the first one in the map."""
+
+    def __init__(self):
+        super().__init__()
+        self.copies = {}            # name -> {object file name: address}, for those names only
+        self.prefer = None
+
+    def get(self, name, default=None):
+        if self.prefer and name in self.copies:
+            va = self.copies[name].get(self.prefer)
+            if va is not None:
+                return va
+        return super().get(name, default)
+
+
 class LinkMap:
     """Parse a VC++ 2008 /MAP file (public and static symbols).
 
@@ -32,14 +51,20 @@ class LinkMap:
     """
 
     def __init__(self, path):
-        self.by_name = {}
+        self.local = {}             # name -> original address, for the code being compared only
+        self.by_name = _Names()
         self.obj_of = {}
+        items = set()
         for line in Path(path).read_text(errors="replace").splitlines():
             m = MAP_RE.match(line)
             if m:
-                self.by_name.setdefault(m.group(1), int(m.group(2), 16))
-                self.obj_of.setdefault(m.group(1), m.group(3))
-        items = sorted((va, n) for n, va in self.by_name.items())
+                name, va, obj = m.group(1), int(m.group(2), 16), m.group(3)
+                self.by_name.setdefault(name, va)
+                self.by_name.copies.setdefault(name, {}).setdefault(Path(obj).name.lower(), va)
+                self.obj_of.setdefault(name, obj)
+                items.add((va, name))
+        self.by_name.copies = {n: c for n, c in self.by_name.copies.items() if len(set(c.values())) > 1}
+        items = sorted(items)
         self._vas = [va for va, _ in items]
         self._names = [n for _, n in items]
 
@@ -55,8 +80,10 @@ class LinkMap:
         return self._vas[i] if i < len(self._vas) else None
 
 
-def build(ctx, sources, include_syms):
-    """Compile with /GL and link with /LTCG. Returns (dll_path, map_path)."""
+def build(ctx, sources, include_syms, extra_objs=()):
+    """Compile with /GL and link with /LTCG. Returns (dll_path, map_path). `extra_objs` are
+    linked as they are: objects built elsewhere, such as a library compiled from its own
+    source with its own compiler (tools/libbuild.py)."""
     out = ctx.build / "ltcg"
     out.mkdir(parents=True, exist_ok=True)
     import objcache
@@ -67,7 +94,7 @@ def build(ctx, sources, include_syms):
         if pch_obj is not None and pch_obj not in pch_objs:
             pch_objs.append(pch_obj)        # a /GL PCH's object must be linked (LNK2011)
     objs = objcache.compile_many(ctx.objcache, ctx.root, ctx.tool, ctx.cl, jobs, ctx.env, ctx.wp)
-    objs = [*objs, *pch_objs]
+    objs = [*objs, *pch_objs, *extra_objs]
 
     dll, mapf = out / "test.dll", out / "test.map"
     # /OPT:NOICF: the original db DLL keeps byte-identical template copies at separate
@@ -172,18 +199,21 @@ def make_resolver(name, our_va, extent, orig_va, test_img, orig_img, lmap, syms,
             # inside this function (e.g. its own switch table): same offset
             return f"{name}+0x{value - our_va:x}", orig_va + (value - our_va)
         n, delta = lmap.lookup(value)
+        # names whose address holds only for the code being compared (a library's own copy
+        # of a string literal, its file statics): see LinkMap.local
+        local = getattr(lmap, "local", None) or {}
         # LTCG maps omit file statics, so a non-exact hit may be the wrong
         # neighbour; prefer the compiler's own name for this reference.
         unreliable = n is None or delta != 0
         if unreliable and off is not None and off in obj_refs:
             hint, addend = obj_refs[off]
-            if hint in syms:
-                return hint if not addend else f"{hint}+0x{addend:x}", syms[hint] + addend
+            if hint in local or hint in syms:
+                return hint if not addend else f"{hint}+0x{addend:x}", local.get(hint, syms.get(hint)) + addend
             return hint, None
         if unreliable:
             return f"0x{value:08x}", None
-        if n in syms:
-            return (n if not delta else f"{n}+0x{delta:x}"), syms[n] + delta
+        if n in local or n in syms:
+            return (n if not delta else f"{n}+0x{delta:x}"), local.get(n, syms.get(n)) + delta
         return (n if not delta else f"{n}+0x{delta:x}"), None
 
     return resolve
@@ -312,15 +342,19 @@ def _compare(name, orig_img, orig_va, orig_size, test_img, lmap, syms, obj_refs=
                 orig_tail = orig_img.read(orig_va + start, len(tail))
             except ValueError:
                 orig_tail = b""
+            # jump tables (relocated dwords: compared as offsets from the function start)
+            # and byte index tables (compared as they are), in whatever order they come:
+            # a function with two switches has table, index table, table
             ok, k = True, 0
-            while k + 4 <= len(tail) and (our_va + start + k) in relocs_t:
-                t_ours = int.from_bytes(tail[k:k + 4], "little") - our_va
-                t_orig = int.from_bytes(orig_tail[k:k + 4], "little") - orig_va if len(orig_tail) >= k + 4 else None
-                if t_ours != t_orig:
-                    ok = False
-                k += 4
-            if k < len(tail) and tail[k:] != orig_tail[k:len(tail)]:   # byte index table
-                ok = False
+            while k < len(tail) and ok:
+                if k + 4 <= len(tail) and (our_va + start + k) in relocs_t:
+                    t_ours = int.from_bytes(tail[k:k + 4], "little") - our_va
+                    t_orig = int.from_bytes(orig_tail[k:k + 4], "little") - orig_va if len(orig_tail) >= k + 4 else None
+                    ok = t_ours == t_orig
+                    k += 4
+                else:
+                    ok = k < len(orig_tail) and tail[k] == orig_tail[k]
+                    k += 1
             table_note = ("ok" if ok else "BAD", start, "switch tables",
                           f"{len(tail)} bytes after code " + ("identical" if ok else "differ"))
             ours = ours[:len(orig)]
@@ -411,12 +445,16 @@ def _compare_fp(name, fp, orig_va, test_img, lmap, syms, obj_refs=None, extra=No
         same = digest(orig_va, out) == code_hash
     else:
         # tables point back into the function: same offsets in the original
+        # (every relocated dword, wherever it is: two switches give table, index, table)
         t = bytearray(tail)
         k = 0
-        while k + 4 <= len(t) and (our_va + tail_start + k) in relocs_t:
-            rel = int.from_bytes(t[k:k + 4], "little") - our_va
-            t[k:k + 4] = ((orig_va + rel) & 0xFFFFFFFF).to_bytes(4, "little")
-            k += 4
+        while k + 4 <= len(t):
+            if (our_va + tail_start + k) in relocs_t:
+                rel = int.from_bytes(t[k:k + 4], "little") - our_va
+                t[k:k + 4] = ((orig_va + rel) & 0xFFFFFFFF).to_bytes(4, "little")
+                k += 4
+            else:
+                k += 1
         ext = bytes(out) + ours[orig_size:tail_start] + bytes(t)
         if not ext_hash or len(ext) > ext_len:
             same = False

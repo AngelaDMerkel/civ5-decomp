@@ -12,10 +12,10 @@
 # in the exe). Built by Firaxis with VS2005 SP1 (cl 14.00.50727.762; 349 Utc1400_C
 # objects in the Rich header), so its `add reg, 1` can't come from our VC2008.
 # Rebuilt from the official source with OpenSSL's no-assembler recipe (Configure
-# VC-WIN32, ms\do_ms), all 1,160 functions here match. They come from that build,
+# VC-WIN32, ms\do_ms), every function here matches. They come from that build,
 # not hand-written tasks: see docs/openssl-rebuild.md. Ends before 0x008e6c20
-# (game code). Found 2026-11-29.
-0x0088b000 0x008e6c20 openssl
+# (game code); starts at SSL_has_matching_session_id. Found 2026-11-29.
+0x0088aec0 0x008e6c20 openssl
 
 # Register-call stubs: 24 functions whose whole body is `mov eax, <function>;
 # call eax; ret`. No construct we tried with this compiler emits that (a direct

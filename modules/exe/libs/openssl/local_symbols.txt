@@ -1,0 +1,57 @@
+# openssl: addresses that hold only for the library's own references (`c5d lib identify openssl`; generated). <address> <name> [<object>]: an object means that object's file static.
+0x0089aa44 $LN10 s2_pkt
+0x008a0f34 $LN10 p_lib
+0x008a5598 $LN119 b_print
+0x008c4f50 $LN119 cfb_enc
+0x008a55b4 $LN120 b_print
+0x008c4f70 $LN120 cfb_enc
+0x008926d0 $LN16 s3_both
+0x0089ecb8 $LN16 x509_cmp
+0x008a47a8 $LN16 mem_dbg
+0x0088c220 $LN17 ssl_lib
+0x008dc420 $LN17 asn1_gen
+0x008b084c $LN19 tasn_new
+0x008dc40c $LN19 asn1_gen
+0x008b0b1c $LN22 tasn_new
+0x008b0d1c $LN22 tasn_fre
+0x008b0d08 $LN28 tasn_fre
+0x008d37bc $LN28 v3_alt
+0x008af19d $LN35
+0x008dbba4 $LN35 a_strex
+0x0088e4d0 $LN37 ssl_cert
+0x008c3315 $LN37
+0x008c6ebc $LN43 rsa_eay
+0x008dcd54 $LN43 asn1_gen
+0x008a2498 $LN50 enc_min
+0x008bf684 $LN50 rc2_cbc
+0x008c33a8 $LN50 des_enc
+0x008b0480 $LN51 tasn_enc
+0x008bf6a4 $LN51 rc2_cbc
+0x008c33c8 $LN51 des_enc
+0x0088f888 $LN53 s3_lib
+0x008dc8c0 $LN53 asn1_gen
+0x008a1490 $LN55 v3_purp
+0x008a5204 $LN55
+0x008c2e58 $LN55 des_enc
+0x008aefc0 $LN56
+0x008c135c $LN56 i_cbc
+0x008c2e78 $LN56 des_enc
+0x0088f830 $LN57 s3_lib
+0x008aef90 $LN57
+0x008c137c $LN57 i_cbc
+0x008a146c $LN59 v3_purp
+0x008c4a09 $LN59
+0x008af4fc $LN94 tasn_dec
+0x008b0aa4 $LN94 tasn_new
+0x008c4a13 $LN94
+0x008a55cc $LN97 b_print
+0x008c4a31 $LN97
+0x008a55f4 $LN98 b_print
+0x008c4a3b $LN98
+0x008a564c $LN99 b_print
+0x008c4a97 $LN99
+0x00a13f97 ??_C@_00CNPNBAHC@?$AA@
+0x009f2868 ??_C@_01EANLCPLP@y?$AA@
+0x009cd788 ??_C@_01EEMJAFIK@?6?$AA@
+0x0089b370 _table_cmp a_strnid
+0x0089db70 _table_cmp x509_vpm

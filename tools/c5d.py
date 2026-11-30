@@ -519,24 +519,49 @@ def connected_files(per_file, syms, addrs, seeds=()):
     return [pf for i, pf in enumerate(per_file) if i in keep]
 
 
-def ltcg_link(image, syms, sources, per_file, flags):
-    """/GL + /LTCG link of `sources` into a throwaway DLL. Returns (test_img, lmap)."""
+def library_objects(quiet=False):
+    """[(source, CoffObject, obj path)] for the module's libraries built from their own
+    source (modules/<id>/libs/*/lib.json, tools/libbuild.py), building any that changed.
+    A library whose compiler isn't set up (config.local.json) is skipped with a note, so a
+    machine or CI job without it matches exactly what it did before."""
+    from binfmt import CoffObject
+    out = []
+    for spec in sorted((M.root / "libs").glob("*/lib.json")):
+        name = spec.parent.name
+        comp = json.loads(spec.read_text())["compiler"]
+        key = CFG.get("compilers", {}).get(comp, {}).get("local_key", f"{comp}_bin")
+        if not CFG.get(key):
+            if not quiet:
+                print(f"library {name}: skipped ({key} not set: `python tools/c5d.py setup --{comp} <dir>`)")
+            continue
+        import libbuild
+        lib, objs = libbuild.build(M, CFG, name)
+        out += [(lib.source / f, CoffObject(o), o) for f, o in zip(lib.spec["files"], objs)]
+    return out
+
+
+def ltcg_link(image, syms, sources, per_file, flags, extra_objs=()):
+    """/GL + /LTCG link of `sources` (plus prebuilt `extra_objs`) into a throwaway DLL.
+    Returns (test_img, lmap)."""
     import ltcg
     from binfmt import PEImage
     exports = image.exports()
-    defined = {s.name for _src, o in per_file for s, *_ in o.functions()}
+    # file statics can't be /INCLUDEd (the linker only sees them inside their object), and
+    # asking for one makes a placeholder stub of the same name; they're kept anyway when a
+    # kept function in their object uses them
+    defined = {s.name for _src, o in per_file for s, *_ in o.functions() if s.storage != 3}
     keep = sorted(n for n in defined
                   if n in exports or (n.startswith("_") and n[1:] in exports))
     ctx = LinkCtx(flags)
     try:
-        dll, mapf = ltcg.build(ctx, sources, keep)
+        dll, mapf = ltcg.build(ctx, sources, keep, extra_objs)
         lmap = ltcg.LinkMap(mapf)
         # Targets nothing in src/ calls yet get dropped by /OPT:REF. Re-link
         # forcing just those; called functions keep their LTCG conventions.
         orphans = sorted(n for n in defined
                          if n in syms and n not in lmap.by_name and n not in keep)
         if orphans:
-            dll, mapf = ltcg.build(ctx, sources, keep + orphans)
+            dll, mapf = ltcg.build(ctx, sources, keep + orphans, extra_objs)
             lmap = ltcg.LinkMap(mapf)
     except RuntimeError as e:
         sys.exit(str(e))
@@ -557,7 +582,7 @@ def fingerprint_mode(args):
 
 
 def cmd_match(args):
-    from binfmt import PEImage
+    from binfmt import CoffObject, PEImage
     load_func_sizes()
     syms = load_symbols()
     fp_mode = fingerprint_mode(args)
@@ -583,30 +608,55 @@ def cmd_match(args):
     results = {}
 
     per_file = compile_all(sources, args.flag or ())
+    # libraries built from their own source (c5d lib) join every LTCG run that isn't limited
+    # to named sources; they come last, so where a hand-written file still defines the same
+    # address, the library's result is the one recorded
+    libs = {}
+    if not (args.obj or args.sources or getattr(args, "no_libs", False)):
+        libs = {src: obj_path for src, _co, obj_path in library_objects()}
+    per_file += [(src, CoffObject(o)) for src, o in libs.items()]
     if args.addr and not args.sources and not args.obj and not getattr(args, "all_files", False):
         per_file = connected_files(per_file, syms, set(args.addr))
-        sources = [src for src, _obj in per_file]
     elif around:
         # every function in the files connected to these (not only theirs) is compared
         per_file = connected_files(per_file, syms, set(), seeds=around)
-        sources = [src for src, _obj in per_file]
+    sources = [src for src, _obj in per_file if src not in libs]
+    extra_objs = [libs[src] for src, _obj in per_file if src in libs]
     test_img = lmap = None
     if not args.obj:
         import ltcg
-        test_img, lmap = ltcg_link(image, syms, sources, per_file, args.flag or ())
+        test_img, lmap = ltcg_link(image, syms, sources, per_file, args.flag or (), extra_objs)
 
+    lib_local = {}
     for src, obj in per_file:
+        in_lib = src in libs
+        local = {}
+        if in_lib:
+            # addresses that hold only for this library's own references (its copies of
+            # string literals, file statics another of its objects also names)
+            import libbuild
+            lib_name, stem = Path(libs[src]).parent.parent.name, Path(libs[src]).stem
+            if lib_name not in lib_local:
+                lib_local[lib_name] = libbuild.load_local(M, lib_name)
+            lib_wide, per_obj = lib_local[lib_name]
+            local = {**lib_wide, **per_obj.get(stem, {})}
+        if in_lib and not any(s.name in syms or s.name in local for s, *_ in obj.functions()):
+            continue                     # a library file the binary links nothing from
+        if lmap is not None:             # its own copy of a name several objects define
+            lmap.by_name.prefer = Path(libs[src]).name.lower() if in_lib else None
+            lmap.local = local
         try:
             print(src.resolve().relative_to(ROOT))
         except ValueError:
             print(src)
         for sym, sec, start, end in obj.functions():
-            if sym.name not in syms:
-                print(f"  ----   {sym.name}  (not in symbols.txt, skipped)")
+            if sym.name not in syms and sym.name not in local:
+                if not in_lib:           # most of a library's functions aren't linked: no news
+                    print(f"  ----   {sym.name}  (not in symbols.txt, skipped)")
                 continue
             if args.only and not any(o in sym.name for o in args.only):
                 continue
-            va = syms[sym.name]
+            va = local.get(sym.name, syms.get(sym.name))
             if args.addr and va not in args.addr:
                 continue
             if args.obj:
@@ -1045,19 +1095,30 @@ def module_progress(m):
     if not scope_csv.exists():
         return None
     with open(scope_csv, newline="") as fh:
-        game = {int(r["entry"], 16): int(r["size"]) for r in csv.DictReader(fh) if r["category"] == "game"}
+        scope = [(int(r["entry"], 16), int(r["size"]), r["category"]) for r in csv.DictReader(fh)]
+    game = {a: n for a, n, c in scope if c == "game"}
     status = {}
     if m.status_csv.exists():
         with open(m.status_csv, newline="") as fh:
             status = {int(r["address"], 16): r["status"] for r in csv.DictReader(fh)}
     matched = {a for a, st in status.items() if st == "MATCH" and a in game}
+    # libraries built from their own source (modules/<id>/libs/*/lib.json): out of the game
+    # totals, counted on their own
+    libs = {}
+    for spec in sorted((m.root / "libs").glob("*/lib.json")):
+        name = spec.parent.name
+        fs = {a: n for a, n, c in scope if c == name}
+        ok = [a for a in fs if status.get(a) == "MATCH"]
+        libs[name] = {"functions": len(fs), "bytes": sum(fs.values()), "matched": len(ok),
+                      "matched_bytes": sum(fs[a] for a in ok),
+                      "version": json.loads(spec.read_text()).get("version", "")}
     by_status = Counter(st for a, st in status.items() if a in game)
     att = [x for v in tasks.attempts_by_addr(m.build).values() for x in v]
     return {"functions": len(game), "bytes": sum(game.values()), "matched": len(matched),
             "matched_bytes": sum(game[a] for a in matched),
             "open": by_status.get("DIFF", 0) + by_status.get("MATCH?", 0),
             "review": len(review_files(m)), "attempts": len(att),
-            "attempts_ok": sum(1 for x in att if x["status"] == "MATCH")}
+            "attempts_ok": sum(1 for x in att if x["status"] == "MATCH"), "libs": libs}
 
 
 def cmd_status(_args):
@@ -1068,7 +1129,7 @@ def cmd_status(_args):
 
     mods = [(m, module_progress(m)) for m in config.all_modules()]
     have = [p for _m, p in mods if p]
-    tot = {k: sum(p[k] for p in have) for k in have[0]} if have else None
+    tot = {k: sum(p[k] for p in have) for k in have[0] if k != "libs"} if have else None
     lines = ["# Progress", "",
              "Generated by `python tools/c5d.py status`. Do not edit by hand.", ""]
     if tot:
@@ -1095,6 +1156,15 @@ def cmd_status(_args):
                               f"({pct(lp['matched'], lp['functions'], 2)}) | {lp['matched_bytes']:,} / "
                               f"{lp['bytes']:,} ({pct(lp['matched_bytes'], lp['bytes'], 3)}) | | |")
     lines += legacy
+    libs = [(m, name, l) for m, p in mods if p for name, l in p["libs"].items()]
+    if libs:
+        lines += ["", "Statically linked libraries, built from their own unaltered source (`c5d lib`, "
+                  "docs/openssl-rebuild.md). Not in the totals above.", "",
+                  "| Module | Library | Matched | Bytes |", "|---|---|---|---|"]
+        for m, name, l in libs:
+            lines.append(f"| {m.id} | {name} {l['version']} | {l['matched']:,} / {l['functions']:,} "
+                         f"({pct(l['matched'], l['functions'], 2)}) | {l['matched_bytes']:,} / {l['bytes']:,} "
+                         f"({pct(l['matched_bytes'], l['bytes'], 3)}) |")
     if tot and tot["review"]:
         lines += ["", "Flagged for review: fake matches, marked `// c5d-review:` in the source (see README)."]
     if tot and tot["attempts"]:
@@ -1423,6 +1493,8 @@ def main():
     m.add_argument("--status-out", metavar="FILE",
                    help="also write the results as a status CSV here (works with --around, "
                         "which leaves progress/status.csv alone)")
+    m.add_argument("--no-libs", action="store_true",
+                   help="leave out libraries built from their own source (c5d lib)")
     m.add_argument("--fingerprints", action="store_true",
                    help="check against data/fingerprints.csv instead of the exe "
                         "(automatic when the exe isn't there, e.g. in CI)")

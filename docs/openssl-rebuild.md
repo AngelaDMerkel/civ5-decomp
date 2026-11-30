@@ -4,7 +4,7 @@ Draft, 2026-11-29. Step 0 (feasibility) is done; the rest is planned. The name m
 
 ## What we know
 
-- Exe `0x88b000–0x8e6c20` is statically linked **OpenSSL 0.9.8l** (the version string is in the exe, and so are
+- Exe `0x88aec0–0x8e6c20` is statically linked **OpenSSL 0.9.8l** (the version string is in the exe, and so are
   `.\ssl\*.c` / `.\crypto\*.c` paths from 166 source files). Only the client side of SSL is linked.
   `0x8e6c20` itself is game code: it calls `0x82f580`.
 - The Rich header lists **349 objects from the VS2005 C compiler** (prodid 109, Utc1400_C, build 50727). VS2005
@@ -90,22 +90,38 @@ build. Nobody hand-writes OpenSSL.
 - **Result: 1,246 of 1,246 named; 6,460 references agree, 0 don't.** One pair, `ec_GFp_mont_group_finish`
   and `_clear_finish`, has identical bodies in one object, so only link order tells them apart.
 
-### 4. Matching, status and scope
+### 4. Matching, status and scope (built)
 
-- **Link:** `ltcg.build` gains `extra_objs`, and the library's objects are passed in as they are (not /GL, like
-  the `-/GL` files today). The VC9 linker accepts VC8 objects. `compare_function` then treats a library function
-  like any other symbol. Library objects only join the link for the module they belong to.
-- **Status:** these functions get `MATCH` with `source = lib:openssl/ssl/s3_clnt.c` and
-  `symbol = _SSL_read`. `PROGRESS.md` gets a "libraries" line (OpenSSL: N of M verified) next to game code.
-- **Scope:** add `0x0088b000 0x008e6c20 openssl` to `scope_overrides.txt`, so the task queue never hands
-  OpenSSL out again. It still counts toward the 1:1 total through the library line. This can land on its own
-  first; it stops the waste right away.
-  - fnv_decomp instead keeps linked libraries *in scope* and counts them in its 100%. Open-source zlib is built
-    from source; closed SDKs (Havok, Gamebryo) are reconstructed and tagged `HAVOK_LIB`/`GAMEBRYO_LIB`. To match
-    that, use a category like `vendored` that is skipped by the task queue but still counted in the main totals,
-    instead of an out-of-scope one. Either works with the rest of this design.
-- **Leftovers:** functions in the range the library build can't produce get listed in the library's report.
-  They're a config or patch problem to solve in the library, not tasks.
+- **Link:** `c5d match` builds each library (`library_objects()`, cached) and links its objects into the LTCG
+  test DLL as they are (`ltcg.build(..., extra_objs)`; never recompiled with /GL). They come after the game
+  sources, so where a hand-written file still defines the same address, the library's result is the one
+  recorded. `--obj`, explicit source lists and `--no-libs` leave them out; so does a machine without the
+  library's compiler (`msvc8_bin` unset: a note, and the run is what it was before). CI is in that state
+  until step 5.
+- **File statics:** OpenSSL is full of them, game code almost has none. Two fixes in the matcher:
+  - statics aren't `/INCLUDE`d any more (that made placeholder stubs of the same name)
+  - `LinkMap` keeps every object's copy of a name; while a library object is compared, its own copy wins
+- **Library-local addresses:** `c5d lib identify` also writes `modules/exe/libs/openssl/local_symbols.txt`
+  (outside `symbols/`, so nothing loads it globally): the exe's second copies of the string literals `""`,
+  `"y"` and `"\n"`, and statics two objects both name (`table_cmp`), per object. The matcher consults it only
+  while comparing that library's functions.
+- **Functions Ghidra missed:** `identify` follows references from named functions to library code that isn't
+  in the function list and prints `boundary_overrides.txt` lines for them. 48 were added as `new`, and
+  `ASN1_TIME_check`'s range was cut back to its 38 bytes (it had swallowed `ASN1_GENERALIZEDTIME_check`). The
+  range starts at 0x0088aec0 (`SSL_has_matching_session_id`; two OpenSSL functions sat before the first
+  guess). `data/fingerprints.csv` was regenerated for them.
+- **Switch tables:** a function with two switches has table, index table, table after its code. The matcher
+  compared only the first run of pointers as pointers; it now treats every relocated dword in the tail as one
+  (both modes). `_dopr` was the case.
+- **Result: all 1,298 OpenSSL functions in the exe MATCH**, references included: 1,294 in the `openssl` scope
+  category, plus 4 one-instruction ones `scope` files as thunks/CRT. No game match changed (1,780 + the 130
+  hand-matched duplicates, 15 DIFF), and a CI-style run (fingerprints, no library) gives exactly what it did.
+- **Status and progress:** library results carry their vendored file as `source` (e.g.
+  `modules/exe/libs/openssl/source/ssl/s3_clnt.c`). `PROGRESS.md` lists libraries in their own table, out of
+  the game totals: OpenSSL 1,294 / 1,294.
+- **Scope:** `0x0088aec0 0x008e6c20 openssl` in `scope_overrides.txt` keeps it out of the task queue.
+  - fnv_decomp instead keeps linked libraries *in scope* and counts them in its 100%. To match that, the
+    category could become one the queue skips but the main totals count. Either works with the rest.
 
 ### 5. Hand-matched duplicates
 
@@ -131,7 +147,8 @@ build. Nobody hand-writes OpenSSL.
    [--dry-run]` reads `scope.csv` next to the queue).
 2. **Done:** compiler table + `setup --vc8`, the vendored source, `c5d lib build/identify`,
    `symbols/libs/openssl.txt`, `tests/test_libs.py`.
-3. Link/compare support for library objects, status and PROGRESS line.
+3. **Done:** library objects in the link and compare, file statics, library-local addresses, the
+   functions Ghidra missed, two-switch tables, status and the PROGRESS line.
 4. Retire the 130 hand-matched duplicates.
 5. CI (`vc2005.sh`, tarball cache) and the hybrid build.
 

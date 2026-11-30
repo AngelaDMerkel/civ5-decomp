@@ -60,6 +60,7 @@ class Library:
         self.tree = self.out / "tree"
         self.objdir = self.out / "obj"
         self.symbols_txt = module.symbols_dir / "libs" / f"{self.name}.txt"
+        self.local_txt = self.dir / "local_symbols.txt"
 
     def obj_of(self, src):
         return self.objdir / (Path(src).stem + ".obj")
@@ -373,6 +374,24 @@ def identify(module, cfg, name, image_path):
     dup_names = {n for n, aa in seen.items() if len(aa) > 1}
     final = {a: f for a, f in named.items() if f.name not in dup_names}
 
+    # functions Ghidra didn't list (folded into a neighbour, or reached only through a
+    # pointer): a reference from a named function lands on a library function whose code
+    # fits there. Repeat, since what they reference may be missing too.
+    missed = {}
+    grew = True
+    while grew:
+        grew = False
+        for a, f in list(final.items()):
+            for off, rtype, sym in f.relocs:
+                g = keyed.get((f.obj, sym.name)) or (ext[sym.name][0] if len(ext[sym.name]) == 1 else None)
+                if g is None or g.name in dup_names:
+                    continue
+                t = _target(image, a, off, rtype, f.code)
+                if t is None or t in final or t in cands or not g.fits(image, t):
+                    continue
+                final[t] = missed[t] = g
+                grew = True
+
     # check: every relocation to a named library function points at its address
     addr_of = {f.key: a for a, f in final.items()}
     addr_of_ext = {f.name: a for a, f in final.items() if not f.static}
@@ -390,16 +409,110 @@ def identify(module, cfg, name, image_path):
                 bad += 1
                 bad_list.append((a, f.name, sym.name, got, want))
 
+    # what the library's functions refer to that isn't one of them (string literals, tables,
+    # the CRT): the one address every reference agrees on. A data object only if its bytes
+    # are there too (relocations masked). A file static is keyed by its object, since
+    # several objects can have one of the same name.
+    def ref_key(f, sym):
+        return (f.obj, sym.name) if sym.storage == 3 else (None, sym.name)
+
+    func_keys = set(addr_of)
+    targets = defaultdict(set)
+    blobs = {}
+    for a, f in final.items():
+        for off, rtype, sym in f.relocs:
+            k = ref_key(f, sym)
+            if (f.obj, sym.name) in func_keys or (k[0] is None and sym.name in addr_of_ext):
+                continue
+            t = _target(image, a, off, rtype, f.code)
+            if t is None:
+                continue
+            targets[k].add(t)
+            if sym.section > 0 and k not in blobs:
+                blobs[k] = (coffs[f.obj], sym)
+    others = {}
+    for p in sorted(module.symbols_dir.rglob("*.txt")) + [module.symbols_txt]:
+        if p != lib.symbols_txt and p.exists():
+            for line in p.read_text().splitlines():
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    va, n = line.split(None, 1)
+                    others.setdefault(n.strip(), set()).add(int(va, 16))
+    placed, skipped = {}, []
+    for k, ts in sorted(targets.items(), key=lambda kv: (kv[0][1], kv[0][0] or "")):
+        t = next(iter(ts))
+        if len(ts) > 1:
+            skipped.append(k[1])
+            continue
+        if k in blobs:
+            co, sym = blobs[k]
+            blob = _data_blob(co, sym)
+            if blob and blob[0]:
+                try:
+                    b = image.read(t, len(blob[0]))
+                except ValueError:
+                    b = b""
+                if len(b) != len(blob[0]) or any(not mk and x != y for x, y, mk in zip(blob[0], b, blob[1])):
+                    skipped.append(k[1])
+                    continue
+        placed[k] = t
+
+    # Global symbol file: names with one address everywhere. Library-local list: what holds
+    # only for the library's own references, consulted only while its functions are
+    # compared: a name the game's symbol files place elsewhere (the exe has two copies of
+    # the string literal ""), and a file static whose name another object of the library
+    # uses too (per object).
+    entries_all = [(a, (f.obj, f.name), f.static) for a, f in final.items()] + \
+                  [(t, k, k[0] is not None) for k, t in placed.items()]
+    by_name = defaultdict(set)
+    for t, (obj, n), _st in entries_all:
+        by_name[n].add(t)
+    glob, local = [], []
+    for t, (obj, n), static in entries_all:
+        shared = len(by_name[n]) > 1
+        elsewhere = n in others and others[n] != {t}
+        if not shared and not elsewhere:
+            glob.append((t, n))
+        else:
+            local.append((t, n, obj if (static and shared) else None))
+    is_func = {a for a in final}
     lib.symbols_txt.parent.mkdir(parents=True, exist_ok=True)
-    lines = [f"# {lib.name} {lib.spec['version']}: functions named from the library build "
+    lines = [f"# {lib.name} {lib.spec['version']}: named from the library build "
              f"(`c5d lib identify {name}`); generated, don't edit by hand",
-             *[f"0x{a:08x} {final[a].name}" for a in sorted(final)]]
+             "# functions",
+             *[f"0x{t:08x} {n}" for t, n in sorted(x for x in glob if x[0] in is_func)],
+             "# data and externals the functions refer to (string literals, tables, CRT imports)",
+             *[f"0x{t:08x} {n}" for t, n in sorted(x for x in glob if x[0] not in is_func)]]
     lib.symbols_txt.write_text("\n".join(lines) + "\n")
+    lib.local_txt.write_text("\n".join(
+        [f"# {lib.name}: addresses that hold only for the library's own references (`c5d lib identify "
+         f"{name}`; generated). <address> <name> [<object>]: an object means that object's file static.",
+         *[f"0x{t:08x} {n}" + (f" {obj}" if obj else "") for t, n, obj in sorted(local, key=lambda x: (x[1], x[0]))]]
+    ) + "\n")
+    data = {n: t for t, n in glob if t not in is_func}
     unmatched = [a for a in entries if not cands[a]]
     unnamed = [a for a in entries if cands[a] and a not in final]
     return {"entries": len(entries), "matched": len(entries) - len(unmatched), "named": len(final),
             "unmatched": unmatched, "unnamed": unnamed, "dup_names": sorted(dup_names),
-            "refs_ok": ok, "refs_bad": bad_list, "symbols": module.rel(lib.symbols_txt)}
+            "refs_ok": ok, "refs_bad": bad_list, "symbols": module.rel(lib.symbols_txt),
+            "data": len(data), "data_skipped": skipped, "local": len(local),
+            "missed": [(a, missed[a].name, len(missed[a].code)) for a in sorted(missed)]}
+
+
+def load_local(module, name):
+    """local_symbols.txt -> ({name: address} for the whole library, {object: {name: address}})."""
+    lib_wide, per_obj = {}, defaultdict(dict)
+    p = module.root / "libs" / name / "local_symbols.txt"
+    if p.exists():
+        for line in p.read_text().splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                parts = line.split()
+                if len(parts) == 3:
+                    per_obj[parts[2]][parts[1]] = int(parts[0], 16)
+                else:
+                    lib_wide[parts[1]] = int(parts[0], 16)
+    return lib_wide, per_obj
 
 
 # ---------------------------------------------------------------- command
@@ -415,6 +528,11 @@ def cmd_lib(args, module, cfg, image_path):
         print(f"{args.name}: {r['matched']} of {r['entries']} functions in the range match the build; "
               f"{r['named']} named -> {r['symbols']}")
         print(f"  references between library functions: {r['refs_ok']} agree, {len(r['refs_bad'])} don't")
+        print(f"  library-local addresses (literal copies, shared static names): {r['local']} "
+              f"-> {module.rel(Library(module, args.name).local_txt)}")
+        print(f"  data and externals placed: {r['data']}"
+              + (f"; left out (references disagree, bytes differ, or placed elsewhere already): "
+                 f"{len(r['data_skipped'])} ({', '.join(r['data_skipped'][:6])})" if r["data_skipped"] else ""))
         for a, n, s, got, want in r["refs_bad"][:10]:
             print(f"    0x{a:08x} {n}: {s} -> 0x{got or 0:08x}, expected 0x{want:08x}")
         if r["unmatched"]:
@@ -422,6 +540,31 @@ def cmd_lib(args, module, cfg, image_path):
         if r["unnamed"]:
             print(f"  matched but name ambiguous: {len(r['unnamed'])} "
                   f"({', '.join(f'0x{a:08x}' for a in r['unnamed'][:10])}{' ...' if len(r['unnamed']) > 10 else ''})")
+        if r["missed"]:
+            listed = {int(x["entry"], 16): x for x in config.load_functions()}
+            starts = sorted(listed)
+            import bisect
+            new, inside, other = [], [], []
+            for a, n, size in r["missed"]:
+                if a in listed:
+                    other.append((a, n))
+                    continue
+                i = bisect.bisect_right(starts, a) - 1
+                host = listed[starts[i]] if i >= 0 else None
+                if host and int(host["max"], 16) >= a:
+                    inside.append((a, n, size, host["entry"]))
+                new.append((a, n, size))
+            if new:
+                print(f"  functions Ghidra didn't list ({len(new)}); for modules/{module.id}/boundary_overrides.txt:")
+                for a, n, size in new:
+                    print(f"    0x{a:08x} 0x{a + size:08x} new  # {n} ({args.name}; c5d lib identify)")
+            for a, n, size, h in inside:
+                print(f"  0x{a:08x} {n} lies inside {h}'s listed range: give {h} its real end too")
+            if other:
+                print("  listed, but outside the library's scope category (widen the range in "
+                      "scope_overrides.txt, or they're thunks/stubs):")
+                for a, n in other:
+                    print(f"    0x{a:08x} {n}")
         if r["dup_names"]:
             print(f"  names on more than one address (left out): {', '.join(r['dup_names'][:10])}")
         return 0 if not r["unmatched"] and not r["refs_bad"] else 1
