@@ -1,0 +1,1 @@
+0x0084da40 ?GetEntry@Ref_0084da40@@QAEPAXXZ

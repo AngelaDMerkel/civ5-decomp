@@ -574,14 +574,14 @@ def ltcg_link(image, syms, sources, per_file, flags, extra_objs=()):
                   if n in exports or (n.startswith("_") and n[1:] in exports))
     ctx = LinkCtx(flags)
     try:
-        dll, mapf = ltcg.build(ctx, sources, keep, extra_objs)
+        dll, mapf = ltcg.build(ctx, sources, keep, extra_objs, syms)
         lmap = ltcg.LinkMap(mapf)
         # Targets nothing in src/ calls yet get dropped by /OPT:REF. Re-link
         # forcing just those; called functions keep their LTCG conventions.
         orphans = sorted(n for n in defined
                          if n in syms and n not in lmap.by_name and n not in keep)
         if orphans:
-            dll, mapf = ltcg.build(ctx, sources, keep + orphans, extra_objs)
+            dll, mapf = ltcg.build(ctx, sources, keep + orphans, extra_objs, syms)
             lmap = ltcg.LinkMap(mapf)
     except RuntimeError as e:
         sys.exit(str(e))

@@ -1,0 +1,1 @@
+0x00484dd0 ?CloseSource@Reader_00484dd0@@UAE_NXZ

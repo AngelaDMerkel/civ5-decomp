@@ -1,0 +1,5 @@
+0x00927a30 ??__Eg_static_00b48718@@YAXXZ
+0x00936370 ??__Fg_static_00b48718@@YAXXZ
+0x00b48718 ?g_static_00b48718@@3VStatic_00b48718@@A
+0x00404db0 ??1Static_00b48718@@QAE@XZ
+0x00889d93 _atexit

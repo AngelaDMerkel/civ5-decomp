@@ -1,0 +1,1 @@
+0x004010e0 ?TruncToInt_004010e0@@YAHM@Z

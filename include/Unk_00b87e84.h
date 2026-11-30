@@ -10,9 +10,15 @@ class UnkPrimary_00b87e84
 {
 public:
     virtual void Slot0() = 0;
-    virtual void Slot1() = 0;
+    // src: GUESS (confidence: low) [0x00444180]
+    virtual bool Open() = 0;
     virtual void Slot2() = 0;
-    char m_unk04[0x2c];
+    char m_unk04[0x1c];
+    // src: GUESS (confidence: low) [0x00444180]
+    int m_iHandle;          // 0x20
+    char m_unk24[0x08];
+    // src: GUESS (confidence: low) [0x00444180]
+    int m_iId;              // 0x2c
 };
 
 // src: GUESS (confidence: low) [0x007facb0]
@@ -21,13 +27,15 @@ class UnkSink_007facb0
 public:
     virtual void Slot00() = 0;
     virtual void Slot01() = 0;
-    virtual void Slot02() = 0;
+    // src: GUESS (confidence: low) [0x00444180]
+    virtual int Begin(int id, int a, int b, int c) = 0;     // slot 2
     virtual void Slot03() = 0;
     virtual void Slot04() = 0;
     virtual void Slot05() = 0;
     virtual void Slot06() = 0;
     virtual void Slot07() = 0;
-    virtual void Slot08() = 0;
+    // src: GUESS (confidence: low) [0x00444180]
+    virtual int GetHandle() = 0;    // slot 8
     virtual void Slot09() = 0;
     virtual void Slot10() = 0;
     virtual void Slot11() = 0;
@@ -46,6 +54,8 @@ class Unk_00b87e84 : public UnkPrimary_00b87e84, public UnkSink_007facb0
 public:
     // src: GUESS (confidence: low) [0x007facb0]
     int WriteToBuffer(int value);
+    // src: GUESS (confidence: low) [0x00444180]
+    virtual bool Open();
 
     char m_unk034[0x230];
     char m_buffer[4];       // 0x264

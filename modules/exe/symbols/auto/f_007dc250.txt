@@ -1,0 +1,2 @@
+0x007dc250 ?FindSlot_007dc250@@YAPAUSlot_00b2a740@@H@Z
+0x00b2a740 ?g_aSlots_00b2a740@@3PAUSlot_00b2a740@@A

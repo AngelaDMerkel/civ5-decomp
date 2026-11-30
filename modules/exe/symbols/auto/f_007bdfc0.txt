@@ -1,0 +1,2 @@
+0x007bdfc0 ?format@NetCivChosen@@QAEXPADI@Z
+0x009bd690 ??_C@_0DK@HLDLCPKK@NetCivChosen?5?3?5m_eID?$DN?$CFd?0?5m_szNam@

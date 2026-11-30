@@ -80,10 +80,11 @@ class LinkMap:
         return self._vas[i] if i < len(self._vas) else None
 
 
-def build(ctx, sources, include_syms, extra_objs=()):
+def build(ctx, sources, include_syms, extra_objs=(), syms=None):
     """Compile with /GL and link with /LTCG. Returns (dll_path, map_path). `extra_objs` are
     linked as they are: objects built elsewhere, such as a library compiled from its own
-    source with its own compiler (tools/libbuild.py)."""
+    source with its own compiler (tools/libbuild.py). `syms` ({name: original address})
+    sizes the placeholders for missing globals (see make_stubs)."""
     out = ctx.build / "ltcg"
     out.mkdir(parents=True, exist_ok=True)
     import objcache
@@ -122,16 +123,42 @@ def build(ctx, sources, include_syms, extra_objs=()):
         missing_prev = missing
         if not missing:
             raise RuntimeError(f"link failed:\n{r.stdout}{r.stderr}")
-        make_stubs(ctx, missing, out / "stubs.asm", stub_obj)
+        make_stubs(ctx, missing, out / "stubs.asm", stub_obj, syms)
         extra = [ctx.wp(stub_obj)]
     raise RuntimeError(f"link still failing after stubbing:\n{r.stdout}")
 
 
-def make_stubs(ctx, names, asm_path, obj_path):
-    """Placeholder definitions for not-yet-decompiled symbols (4 bytes each)."""
+STUB_MIN, STUB_MAX, STUB_DEFAULT = 4, 0x1000, 0x100
+
+
+def stub_sizes(names, syms):
+    """Bytes to give each placeholder: its extent in the original (up to the next symbol
+    there), clamped to [STUB_MIN, STUB_MAX], or STUB_DEFAULT for a name with no address.
+
+    A reference into a missing global at a non-zero offset (a GUID's +4, +8, +0xc) has to
+    land inside that global's own placeholder. With 4-byte ones it hit the next one exactly,
+    which the map then names (delta 0, so trusted) instead of falling back to the
+    compiler's relocation name, and the match came out wrong."""
+    syms = syms or {}
+    vas = sorted(set(syms.values()))
+    sizes = {}
+    for n in names:
+        va = syms.get(n)
+        if va is None:
+            sizes[n] = STUB_DEFAULT
+            continue
+        i = bisect.bisect_right(vas, va)
+        extent = vas[i] - va if i < len(vas) else STUB_MAX
+        sizes[n] = (min(max(extent, STUB_MIN), STUB_MAX) + 3) & ~3
+    return sizes
+
+
+def make_stubs(ctx, names, asm_path, obj_path, syms=None):
+    """Placeholder definitions for not-yet-decompiled symbols, sized by stub_sizes."""
     lines = [".386", ".model flat", "option casemap:none", ".data"]
-    for i, n in enumerate(names):
-        lines += [f"PUBLIC {n}", f"{n} dd 0"]
+    sizes = stub_sizes(names, syms)
+    for n in names:
+        lines += [f"PUBLIC {n}", f"{n} db {sizes[n]} dup (0)"]
     lines.append("END")
     asm_path.write_text("\n".join(lines) + "\n")
     r = subprocess.run([*ctx.tool(ctx.ml), "/nologo", "/c", "/coff", f"/Fo{ctx.wp(obj_path)}",
