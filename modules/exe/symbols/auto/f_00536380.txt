@@ -1,0 +1,5 @@
+0x00536380 ?Deactivate_00536380@@YIXHH@Z
+0x00c11b98 ?g_handlesA_00c11b98@@3PAHA
+0x00c12b98 ?g_handlesB_00c12b98@@3PAHA
+0x00c15b98 ?g_activeA_00c15b98@@3PAEA
+0x00c15f98 ?g_activeB_00c15f98@@3PAEA

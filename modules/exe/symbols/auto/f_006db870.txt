@@ -1,0 +1,2 @@
+0x006db870 ?ReadUIntArg_006db870@@YAXPAUlua_State@@PAI@Z
+0x00889552 _lua_tonumber

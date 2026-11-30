@@ -1,0 +1,2 @@
+0x008891e0 ?SetSampleOrientation_008891e0@@YAXPAXPBUVec3_008891e0@@1@Z
+0x00939d64 __imp__AIL_set_sample_3D_orientation@28

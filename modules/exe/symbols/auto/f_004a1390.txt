@@ -1,0 +1,3 @@
+0x004a1390 ?Register@?$CCallback@VSteamStatsListener_004a1390@@UUserStatsReceived_t@@$0A@@@QAEXPAVSteamStatsListener_004a1390@@P82@AEXPAUUserStatsReceived_t@@@Z@Z
+0x00939e18 __imp__SteamAPI_UnregisterCallback
+0x00939e1c __imp__SteamAPI_RegisterCallback

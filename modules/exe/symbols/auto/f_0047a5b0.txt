@@ -1,0 +1,2 @@
+0x0047a5b0 ?Get@EntryRef_0047a5b0@@UAE_NPAPBDPAH@Z
+0x06027a70 ?g_emptyString_06027a70@@3QBDB

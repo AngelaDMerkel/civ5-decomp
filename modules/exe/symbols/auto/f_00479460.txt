@@ -1,0 +1,2 @@
+0x00479460 ?Write64@Stream_00479460@@QAEXPBX@Z
+0x00b41a84 ?g_byteOrder_00cb0ae4@@3HA

@@ -1,0 +1,2 @@
+0x0077cc90 ?Append@?$FixedStringBuffer@$0IAAAA@@@QAEXPBD@Z
+0x00889ce8 _memcpy

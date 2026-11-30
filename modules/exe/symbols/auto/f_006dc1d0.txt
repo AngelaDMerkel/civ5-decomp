@@ -1,0 +1,3 @@
+0x006dc1d0 ?ReadStringArg_006dc1d0@@YAXPAUlua_State@@PAD@Z
+0x00889564 _lua_tolstring
+0x00889ce8 _memcpy

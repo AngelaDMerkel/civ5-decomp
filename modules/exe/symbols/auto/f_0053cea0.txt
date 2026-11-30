@@ -1,0 +1,1 @@
+0x0053cea0 ?SetVectors@Owner_0053cea0@@QAEXABUVec3_0053cea0@@0@Z

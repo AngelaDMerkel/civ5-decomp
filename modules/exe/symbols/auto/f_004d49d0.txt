@@ -1,0 +1,1 @@
+0x004d49d0 ?OnPaint@Window_004d49d0@@QAEXPAUHWND__@@@Z

@@ -1,0 +1,2 @@
+0x00888a70 ?SetListenerOrientation_00888a70@@YAXPAXPBUVec3_00888a70@@1@Z
+0x00939d94 __imp__AIL_set_listener_3D_orientation@28

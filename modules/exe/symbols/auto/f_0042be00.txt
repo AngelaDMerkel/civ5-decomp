@@ -1,0 +1,2 @@
+0x0042be00 ?GetLobbyMemberLimit@Unk_009c1a58@@UAEHXZ
+0x00939e50 __imp__SteamMatchmaking

@@ -1,0 +1,2 @@
+0x006db410 ?ReadFlags3_006db410@@YAXPAUlua_State@@PAUFlags3_006db410@@@Z
+0x00889546 _lua_toboolean
