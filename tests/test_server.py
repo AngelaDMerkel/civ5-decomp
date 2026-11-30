@@ -1245,3 +1245,72 @@ def test_switch_build_carries_credit_only_for_same_code(srv, tmp_path, monkeypat
     assert rows[0x402010]["twin_addr"] == 0x401010
     assert rows[0x402000]["by_user"] is not None and rows[0x402000]["matched_day"]
     assert rows[0x402010]["by_user"] is None and rows[0x402010]["matched_day"] is None
+
+
+# ---------------------------------------------------------------- library code (scope_overrides ranges)
+
+def test_set_libraries_moves_functions_out_of_game_scope(srv):
+    _base, db = srv
+    on_build_2026(db)
+    uid = db.upsert_user("lib_tester")
+    db.claim(uid, addr=0x401020)                                   # F2: an open claim
+    db.apply_verified({0x401030: "MATCH"})                         # F3: already matched
+    before = db.stats()
+    lib = {0x401020: "openssl", 0x401030: "openssl", 0x401040: "openssl", 0x999999: "openssl"}
+    changes = db.set_libraries(lib, dry_run=True)
+    assert [(a, s, c is not None) for a, _l, s, c in changes] == [
+        (0x401020, "todo", True), (0x401030, "matched", False), (0x401040, "todo", False)]
+    assert db.one("SELECT lib FROM functions WHERE addr=0x401020")["lib"] == ""        # dry run wrote nothing
+    assert len(db.set_libraries(lib)) == 3
+    assert db.set_libraries(lib) == []                             # idempotent
+    rows = {r["addr"]: r for r in db.q("SELECT addr, status, lib FROM functions WHERE module='exe'")}
+    assert rows[0x401030]["status"] == "matched" and rows[0x401030]["lib"] == "openssl"   # credit kept
+    assert not db.one("SELECT 1 FROM claims WHERE addr=0x401020")                       # claim dropped
+    assert db.one("SELECT detail FROM events WHERE kind='release' AND addr=0x401020")["detail"].startswith(
+        "out of scope: openssl")
+    # never handed out again, by address or by the picker
+    with pytest.raises(LookupError, match="openssl library code"):
+        db.claim(uid, addr=0x401040)
+    picked = {a for _m, a, _w in db.claim(uid, n=20)}
+    assert not picked & set(lib) and picked
+    # game totals leave them out; the library line counts them
+    after = db.stats()
+    assert after["functions"] == before["functions"] - 3
+    assert after["matched"] == before["matched"] - 1
+    assert after["libraries"] == [{"module": "exe", "lib": "openssl", "functions": 3,
+                                   "bytes": 22 + 23 + 24, "matched": 1, "matched_bytes": 23}]
+
+
+def test_import_puts_a_queue_row_back_in_game_scope(srv):
+    _base, db = srv
+    db.set_libraries({0x401000: "openssl"})
+    row = db.one("SELECT * FROM functions WHERE addr=0x401000")
+    db.import_functions([{k: row[k] for k in ("addr", "size", "name", "conv", "depth", "cluster", "ready",
+                                              "queue_pos")}])
+    assert db.one("SELECT lib FROM functions WHERE addr=0x401000")["lib"] == ""
+
+
+def test_manage_import_moves_library_ranges(srv, tmp_path, monkeypatch, capsys):
+    _base, db = srv
+    import argparse
+    import manage
+    monkeypatch.setattr(manage, "read_merges", lambda module="exe": [])
+    queue = tmp_path / "queue.csv"
+    queue.write_text("entry,size,name,status,conv,entry_regs,depth,callees,pending_callees,callers,"
+                     "cluster,cluster_size\n"
+                     "0x00401000,20,F0,todo,stack,,0,0,0,0,0x00401000,1\n")
+    (tmp_path / "scope.csv").write_text(
+        "entry,size,category,detail\n"
+        "0x00401000,20,game,\n"
+        "0x00401010,21,openssl,scope_overrides.txt\n"
+        "0x00401020,22,crt,msvcrt.lib:_memset\n")                  # not an override range: untouched
+    status = tmp_path / "status.csv"
+    status.write_text("address,symbol,status,bytes,source,since\n")
+    ns = dict(queue=str(queue), status=str(status), module="exe", scope=None)
+    manage.cmd_import(db, argparse.Namespace(**ns, dry_run=True))
+    assert "would move 1 functions" in capsys.readouterr().out
+    assert db.one("SELECT lib FROM functions WHERE addr=0x401010")["lib"] == ""
+    manage.cmd_import(db, argparse.Namespace(**ns, dry_run=False))
+    assert "library openssl: moved 1 functions" in capsys.readouterr().out
+    libs = {r["addr"]: r["lib"] for r in db.q("SELECT addr, lib FROM functions WHERE addr<=0x401020")}
+    assert libs == {0x401000: "", 0x401010: "openssl", 0x401020: ""}

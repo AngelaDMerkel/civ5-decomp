@@ -8,6 +8,10 @@ Status lifecycle of a function:
        -> matched (maintainer's verify run confirmed it)
   todo/reported can also become 'diff' (attempted, not matching).
 
+A function in a statically linked library (`lib` set, e.g. "openssl": its scope.csv
+category) is out of scope for claims and game totals. Its status and credit are kept,
+so it reappears unchanged if it's ever put back in scope (`lib` cleared on import).
+
 A function is identified by (module, addr): the binary it lives in and its address there.
 Both DLLs load at 0x10000000, so an address alone is ambiguous. Anything that doesn't
 name a module means the exe (the only module before the DLLs joined).
@@ -64,6 +68,7 @@ CREATE TABLE IF NOT EXISTS {t} (
     matched_day TEXT,                             -- YYYY-MM-DD (UTC) first verified
     tried       INTEGER NOT NULL DEFAULT 0,       -- ever attempted
     twin_addr   INTEGER,                          -- exe: the same function's 2014 address
+    lib         TEXT NOT NULL DEFAULT '',         -- '': game code; else the library it's in
     PRIMARY KEY (module, addr)
 );
 """
@@ -163,6 +168,7 @@ MIGRATIONS = [
     ("claims", "model", "TEXT NOT NULL DEFAULT ''"),             # model the claimer works with
     ("events", "module", "TEXT NOT NULL DEFAULT 'exe'"),
     ("functions", "twin_addr", "INTEGER"),                       # exe: the 2014 address
+    ("functions", "lib", "TEXT NOT NULL DEFAULT ''"),           # library code (out of scope)
     # functions/claims gain `module` by a table rebuild (it joins the primary key): _key_by_module
     # daily gains `view` the same way (_daily_by_view)
 ]
@@ -425,12 +431,14 @@ class DB:
             if room == 0:
                 raise ValueError(f"you already hold {active} claims (limit {MAX_ACTIVE_CLAIMS})")
             if addr is not None:
-                f = self.one("SELECT status FROM functions WHERE module=? AND addr=?", (module, addr))
+                f = self.one("SELECT status, lib FROM functions WHERE module=? AND addr=?", (module, addr))
                 if not f:
                     # a module nobody imported yet is not "untracked": claims must wait for it
                     if not self.one("SELECT 1 FROM functions WHERE module=? LIMIT 1", (module,)):
                         raise LookupError(f"module {module} isn't on this server yet")
                     raise LookupError("unknown or out-of-scope function")
+                if f["lib"]:
+                    raise LookupError(f"out of scope: {f['lib']} library code, built from its own source")
                 if f["status"] == "matched":
                     raise ValueError("already matched")
                 # Someone's reported match is waiting on verify; it returns to the pool if
@@ -442,7 +450,7 @@ class DB:
                 picks = [addr]
             else:
                 sql = ("SELECT addr FROM functions f WHERE module=? AND status IN ('todo','diff') "
-                       "AND ready=1 AND size>=? AND (? IS NULL OR size<=?) "
+                       "AND lib='' AND ready=1 AND size>=? AND (? IS NULL OR size<=?) "
                        "AND NOT EXISTS (SELECT 1 FROM claims c WHERE c.module=f.module AND c.addr=f.addr) "
                        "ORDER BY queue_pos LIMIT ?")
                 picks = [r["addr"] for r in self.q(sql, (module, min_size, max_size, max_size, min(n, room)))]
@@ -596,7 +604,8 @@ class DB:
                 changed, kept, kept_bytes, rejected = changed + c, kept + k, kept_bytes + kb, rejected + r
             for view, mods in self.views().items():
                 m = self.one(f"SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM functions "
-                             f"WHERE status='matched' AND module IN ({','.join('?' * len(mods))})", mods)
+                             f"WHERE status='matched' AND lib='' AND module IN ({','.join('?' * len(mods))})",
+                             mods)
                 self.conn.execute("INSERT OR REPLACE INTO daily(day,view,matched,matched_bytes) "
                                   "VALUES (?,?,?,?)", (today, view, m["c"], m["b"]))
             self.conn.execute("INSERT INTO runs(ts,kept,kept_bytes,rejected) VALUES (?,?,?,?)",
@@ -655,7 +664,7 @@ class DB:
         added = []
         with self.tx():
             mods = self.view_modules()           # the current build: the two exe builds aren't summed
-            inm = f"module IN ({','.join('?' * len(mods))})"
+            inm = f"module IN ({','.join('?' * len(mods))}) AND lib=''"      # game code only
             tot = self.one(f"SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM functions WHERE {inm}", mods)
             m = self.one(f"SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM functions "
                          f"WHERE status='matched' AND {inm}", mods)
@@ -696,7 +705,7 @@ class DB:
                 "VALUES (:module,:addr,:size,:name,:conv,:depth,:cluster,:ready,:queue_pos) "
                 "ON CONFLICT(module,addr) DO UPDATE SET size=excluded.size, name=excluded.name, "
                 "conv=excluded.conv, depth=excluded.depth, cluster=excluded.cluster, "
-                "ready=excluded.ready, queue_pos=excluded.queue_pos", r)
+                "ready=excluded.ready, queue_pos=excluded.queue_pos, lib=''", r)   # in the queue: game code
         keys = {r["key"] for r in self.q("SELECT key FROM milestones WHERE key LIKE 'module:%'")}
         # the exe never "joins", and neither does a legacy build of it
         for m in sorted(set(got) - had - {DEFAULT_MODULE} - set(LEGACY), key=module_order):
@@ -705,6 +714,31 @@ class DB:
                 self.conn.execute("INSERT INTO milestones(day,text,key) VALUES (?,?,?)",
                                   (utc_day(), f"{file} joins the project ({got[m]:,} functions)",
                                    f"module:{m}"))
+
+    def set_libraries(self, categories, module=DEFAULT_MODULE, dry_run=False):
+        """Library code: {addr: category} for the module's functions that scope.csv puts
+        outside game code (e.g. "openssl"). A known function whose `lib` differs takes the
+        category, and any open claim on it is dropped. Status, credit and history are kept
+        (a matched one stays matched), so a range put back in scope reappears as it was:
+        import clears `lib` for every queue row. Unknown addresses are ignored.
+        Returns [(addr, lib, status, claimed_by)] for the functions that change."""
+        changes = []
+        with self.tx():
+            for addr, lib in sorted(categories.items()):
+                f = self.one("SELECT status, lib FROM functions WHERE module=? AND addr=?", (module, addr))
+                if not f or f["lib"] == lib:
+                    continue
+                c = self.one("SELECT user_id FROM claims WHERE module=? AND addr=?", (module, addr))
+                changes.append((addr, lib, f["status"], c["user_id"] if c else None))
+                if dry_run:
+                    continue
+                self.conn.execute("UPDATE functions SET lib=?, updated=? WHERE module=? AND addr=?",
+                                  (lib, time.time(), module, addr))
+                if c:
+                    self.conn.execute("DELETE FROM claims WHERE module=? AND addr=?", (module, addr))
+                    self.log("release", c["user_id"], addr, "", f"out of scope: {lib} library code",
+                             module=module)
+        return changes
 
     def apply_merges(self, merges, module=DEFAULT_MODULE):
         """Boundary fixes (boundary_overrides.txt): [{"addr", "size", "absorbed": [addr],
@@ -792,17 +826,25 @@ class DB:
             "cost": {"ledger": ledger, "spend": spend,
                      "total_dollars": sum(s["dollars"] for s in spend)},
             "log": [dict(r) for r in self.q("SELECT day, text FROM milestones ORDER BY day DESC, id DESC")],
+            # statically linked libraries, outside the game totals (built from their own source)
+            "libraries": [dict(r) for r in self.q(
+                "SELECT module, lib, COUNT(*) functions, COALESCE(SUM(size),0) bytes, "
+                "SUM(status='matched') matched, "
+                "COALESCE(SUM(CASE WHEN status='matched' THEN size END),0) matched_bytes "
+                "FROM functions WHERE lib<>'' GROUP BY module, lib ORDER BY module, lib")],
         }
 
     def _view_stats(self, mods, now, today, joined, cur):
-        """stats() for one view: the functions of `mods` only."""
-        inm = f"module IN ({','.join('?' * len(mods))})"
+        """stats() for one view: the game functions of `mods` only (library code is
+        counted separately, in stats()["libraries"])."""
+        inc = f"module IN ({','.join('?' * len(mods))})"     # claims: library code has none
+        inm = f"{inc} AND lib=''"                              # functions: game code only
         ma = tuple(mods)
         tot = self.one(f"SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM functions WHERE {inm}", ma)
         by = {r["status"]: (r["c"], r["b"]) for r in self.q(
             f"SELECT status, COUNT(*) c, COALESCE(SUM(size),0) b FROM functions WHERE {inm} GROUP BY status", ma)}
         matched, matched_b = by.get("matched", (0, 0))
-        claimed = self.one(f"SELECT COUNT(*) c FROM claims WHERE {inm}", ma)["c"]
+        claimed = self.one(f"SELECT COUNT(*) c FROM claims WHERE {inc}", ma)["c"]
         tdy = self.one(f"SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM functions "
                        f"WHERE status='matched' AND matched_day=? AND {inm}", (today, *ma))
         models_on_board = self.one(f"SELECT COUNT(DISTINCT model) c FROM functions "
@@ -826,7 +868,7 @@ class DB:
                 mm["matched"], mm["matched_bytes"] = r["c"], r["b"]
             elif r["status"] in ("reported", "diff"):
                 mm[r["status"]] = r["c"]
-        for r in self.q(f"SELECT module, COUNT(*) c FROM claims WHERE {inm} GROUP BY module", ma):
+        for r in self.q(f"SELECT module, COUNT(*) c FROM claims WHERE {inc} GROUP BY module", ma):
             modules[r["module"]]["claimed"] = r["c"]
         for r in self.q(f"SELECT module, COUNT(*) c FROM functions WHERE ready=1 AND status IN ('todo','diff') "
                         f"AND {inm} GROUP BY module", ma):
@@ -853,7 +895,7 @@ class DB:
                               "open": r["open"] or 0, "bytes": r["bytes"], "matched_bytes": r["mbytes"]})
 
         # ---- leaderboard (verified matches only)
-        fm = f"f.module IN ({','.join('?' * len(mods))})"
+        fm = f"f.module IN ({','.join('?' * len(mods))}) AND f.lib=''"
         board = [dict(r) for r in self.q(
             "SELECT u.id uid, CASE WHEN u.display='' THEN 'anonymous' ELSE u.display END who, "
             "COUNT(*) functions, SUM(f.size) bytes, "

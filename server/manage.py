@@ -88,15 +88,51 @@ def read_queue(path):
     return rows
 
 
+def read_library_scope(path):
+    """build/<module>/scope.csv -> {addr: category} for functions in a library range of
+    scope_overrides.txt (category "override" detail): statically linked library code
+    such as "openssl". Other non-game categories (CRT, import stubs, thunks, ...) were
+    never in the queue, so they're left alone. A missing file gives {}."""
+    out = {}
+    if path and Path(path).exists():
+        with open(path, newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r["category"] != "game" and r["detail"] == "scope_overrides.txt":
+                    out[int(r["entry"], 16)] = r["category"]
+    return out
+
+
 def cmd_import(db, args):
     module = getattr(args, "module", "exe")
     rows = read_queue(args.queue)
+    scope = getattr(args, "scope", None) or str(Path(args.queue).with_name("scope.csv"))
+    libs = read_library_scope(scope)
+    if getattr(args, "dry_run", False):
+        known = {r["addr"] for r in db.q("SELECT addr FROM functions WHERE module=?", (module,))}
+        new = sum(1 for r in rows if r["addr"] not in known)
+        print(f"dry run: {len(rows)} {module} queue rows ({new} new); nothing written")
+        report_libraries(db.set_libraries(libs, module=module, dry_run=True), "would move")
+        return
     db.import_functions(rows, module=module)
     print(f"imported {len(rows)} {module} functions")
     resized, removed, _ = db.apply_merges(read_merges(module), module=module)   # import added `new` ones
     if resized or removed:
         print(f"boundary fixes: {resized} resized, {removed} split-off pieces removed")
+    report_libraries(db.set_libraries(libs, module=module), "moved")
     cmd_verify(db, args)
+
+
+def report_libraries(changes, verb):
+    """One summary line per library for set_libraries' changes."""
+    by = {}
+    for _addr, lib, status, claimed_by in changes:
+        n = by.setdefault(lib, {"functions": 0, "matched": 0, "claims": 0})
+        n["functions"] += 1
+        n["matched"] += status == "matched"
+        n["claims"] += claimed_by is not None
+    for lib, n in sorted(by.items()):
+        print(f"library {lib}: {verb} {n['functions']} functions out of game scope "
+              f"({n['matched']} already matched, keeping their credit; {n['claims']} open claims dropped)")
 
 
 def read_statuses(path):
@@ -384,6 +420,10 @@ def main():
     i = sub.add_parser("import")
     i.add_argument("--queue", default=None, help="default: build/<module>/queue.csv")
     i.add_argument("--status", default=None, help="default: modules/<module>/progress/status.csv")
+    i.add_argument("--scope", default=None,
+                   help="library ranges from here (default: scope.csv next to --queue)")
+    i.add_argument("--dry-run", action="store_true",
+                   help="print what the import would change (new rows, library code moved out of scope)")
     i.set_defaults(fn=cmd_import)
     v = sub.add_parser("verify")
     v.add_argument("--status", default=None, help="default: modules/<module>/progress/status.csv")

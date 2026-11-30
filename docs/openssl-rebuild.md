@@ -14,8 +14,9 @@ Draft, 2026-11-29. Step 0 (feasibility) is done; the rest is planned. The name m
   inline-asm `__pull64be`), then `ms\do_ms` (`mkfiles.pl` > MINFO, `mk1mf.pl no-asm VC-WIN32` > `ms\nt.mak`).
   Each file is compiled from the root as `.\crypto\...\x.c` with nt.mak's `CFLAG` (`/MT /Ox /O2 /Ob2 /W3 /WX
   /Gs0 /GF /Gy` + defines) and `/Zl`, using **VS2005 SP1, cl 14.00.50727.762**.
-- **Result: all 1,160 in-scope functions in the range (265,888 bytes) match byte for byte** (relocated bytes
-  masked; jump tables after a function included). 196 of them are small functions with several possible names,
+- **Result: all 1,246 functions in the range (320,529 bytes) match byte for byte** (relocated bytes masked; jump
+  tables after a function included). The first scans counted 1,160 because they skipped the 86 functions Ghidra
+  lists with more than one address range; those match too. 196 of them are small functions with several possible names,
   which their references will settle. Compiler comparison:
 
   | compiler | functions matched |
@@ -129,10 +130,10 @@ build. Nobody hand-writes OpenSSL.
 
 ## Order of work
 
-0. **Feasibility: done.** VS2005 SP1 + the `do_ms` recipe matches all 1,160 functions; the RTM-only `VC.iso` isn't
+0. **Feasibility: done.** VS2005 SP1 + the `do_ms` recipe matches all 1,246 functions; the RTM-only `VC.iso` isn't
    needed for CI.
-1. Scope override for the range, plus the server's retire-on-import (one small PR; deploy before the next
-   import).
+1. **Done:** scope override for the range, plus the server's `lib` column, set on import (`manage.py import
+   [--dry-run]` reads `scope.csv` next to the queue).
 2. Compiler table + `vc8` setup + `c5d lib build/identify` + `symbols/libs/openssl.txt`.
 3. Link/compare support for library objects, status and PROGRESS line.
 4. Retire the 130 hand-matched duplicates.
