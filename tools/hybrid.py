@@ -39,6 +39,8 @@ class Item:
     refs: dict                    # obj_refs (naming help for file statics)
     conv: str = ""                # calling convention guess from the queue
     src: str = ""
+    prefer: str = None            # library code: its object, for names several objects define
+    local: dict = None            # library code: its library-local addresses (lib local_symbols.txt)
 
 
 def _cs(detail):
@@ -84,8 +86,10 @@ def code_length(body, our_va, relocs):
         ins = next(md.disasm(body[off:off + 16], va, count=1), None)
         if ins is None:
             return off
+        # alignment filler; VS2005 (statically linked libraries) also pads with `mov edi, edi`
         filler = ins.mnemonic in ("nop", "int3") or (
-            ins.mnemonic == "lea" and FILLER_LEA.match(ins.op_str))
+            ins.mnemonic == "lea" and FILLER_LEA.match(ins.op_str)) or (
+            ins.mnemonic == "mov" and ins.op_str == "edi, edi")
         stop = (stop and filler) or ins.mnemonic in ("ret", "jmp")
         off += ins.size
     return len(body)
@@ -197,6 +201,7 @@ def build(exe_path, image, test_img, lmap, syms, items, out_path, diff=False, fo
         if status == "MATCH?":
             kept.append((it, "some references are not named yet; original bytes kept"))
             continue
+        lmap.by_name.prefer, lmap.local = it.prefer, it.local or {}
         fb = function_body(test_img, lmap, it.name)
         if fb is None:
             errors.append((it, "could not find the function in the linked output"))

@@ -79,7 +79,7 @@ jobs:
           }
           sudo dpkg --add-architecture i386
           retry 120 apt-get $APT_OPTS update -q
-          retry 300 apt-get $APT_OPTS install -yq --no-install-recommends wine wine32:i386 msitools
+          retry 300 apt-get $APT_OPTS install -yq --no-install-recommends wine wine32:i386 msitools p7zip-full
           wine --version
           python -m pip install -q capstone
 
@@ -94,6 +94,24 @@ jobs:
         if: steps.msvc-cache.outputs.cache-hit != 'true'
         run: bash .github/ci/vc2008.sh msvc
 
+      # VS2005 SP1 (cl 14.00.50727.762) for statically linked libraries built with it
+      # (modules/*/libs/, docs/openssl-rebuild.md). Optional: without it `c5d match` leaves the
+      # libraries out, so a failed download only warns.
+      - name: Cache the library compiler
+        id: msvc8-cache
+        uses: actions/cache@v4
+        with:
+          path: msvc8
+          key: vc2005-sp1-winsdk-vista-feb2007-v1
+
+      - name: Download the library compiler
+        if: steps.msvc8-cache.outputs.cache-hit != 'true'
+        run: |
+          bash .github/ci/vc2005.sh msvc8 || {
+            echo "::warning::could not get the VS2005 SP1 compiler; libraries built from their own source aren't matched in this run"
+            rm -rf msvc8
+          }
+
       - name: Set up Wine and the toolchain
         run: |
           echo "WINEPREFIX=$RUNNER_TEMP/wine" >> "$GITHUB_ENV"
@@ -105,7 +123,19 @@ jobs:
           banner=$(wine msvc/VC/bin/cl.exe 2>&1 | head -1 | tr -d '\r')
           echo "$banner"
           case "$banner" in *15.00.30729.01*) ;; *) echo "::error::wrong or broken compiler: $banner"; exit 1;; esac
-          printf '{"msvc_bin": "%s", "winsdk_dir": "%s"}\n' "$PWD/msvc/VC/bin" "$PWD/msvc/WinSDK" > config.local.json
+          # the library compiler, if it's there and works (see "Download the library compiler")
+          msvc8_bin=""
+          cl8=$(find msvc8/VC -maxdepth 2 -type f -iname cl.exe 2>/dev/null | head -1)
+          if [ -n "$cl8" ]; then
+            banner8=$(wine "$cl8" 2>&1 | head -1 | tr -d '\r')
+            echo "$banner8"
+            case "$banner8" in
+              *14.00.50727.762*) msvc8_bin="$PWD/$(dirname "$cl8")" ;;
+              *) echo "::warning::library compiler broken or wrong ($banner8); libraries not matched" ;;
+            esac
+          fi
+          python -c 'import json, sys; c = {"msvc_bin": sys.argv[1], "winsdk_dir": sys.argv[2]}; c.update({"msvc8_bin": sys.argv[3]} if sys.argv[3] else {}); json.dump(c, open("config.local.json", "w")); print(c)' \
+            "$PWD/msvc/VC/bin" "$PWD/msvc/WinSDK" "$msvc8_bin"
 
       # Objects from earlier runs (tools/objcache.py). Entries are keyed on the compiler,
       # flags, source and the headers it includes, so an old one can't be wrong, only
@@ -116,7 +146,9 @@ jobs:
       - name: Restore the object cache
         uses: actions/cache/restore@v4
         with:
-          path: build/objcache
+          path: |
+            build/objcache
+            build/*/libs
           key: objcache-v1-${{ github.run_id }}
           restore-keys: objcache-v1-
 
@@ -144,7 +176,9 @@ jobs:
         if: ${{ !cancelled() && steps.match.outcome == 'success' }}
         uses: actions/cache/save@v4
         with:
-          path: build/objcache
+          path: |
+            build/objcache
+            build/*/libs
           key: objcache-v1-${{ github.run_id }}
 
       - name: Report

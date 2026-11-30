@@ -540,6 +540,22 @@ def library_objects(quiet=False):
     return out
 
 
+def _lib_context(libs, src, cache):
+    """(object name, library-local addresses) for comparing or placing the functions of
+    `src`, a library object's source (both empty for game code): the object, because a
+    file static of the same name can be in several of the library's objects; the
+    addresses that hold only for the library's own references (its copies of string
+    literals, those statics), from its local_symbols.txt."""
+    if src not in libs:
+        return None, {}
+    import libbuild
+    lib_name, stem = Path(libs[src]).parent.parent.name, Path(libs[src]).stem
+    if lib_name not in cache:
+        cache[lib_name] = libbuild.load_local(M, lib_name)
+    lib_wide, per_obj = cache[lib_name]
+    return Path(libs[src]).name.lower(), {**lib_wide, **per_obj.get(stem, {})}
+
+
 def ltcg_link(image, syms, sources, per_file, flags, extra_objs=()):
     """/GL + /LTCG link of `sources` (plus prebuilt `extra_objs`) into a throwaway DLL.
     Returns (test_img, lmap)."""
@@ -630,21 +646,11 @@ def cmd_match(args):
     lib_local = {}
     for src, obj in per_file:
         in_lib = src in libs
-        local = {}
-        if in_lib:
-            # addresses that hold only for this library's own references (its copies of
-            # string literals, file statics another of its objects also names)
-            import libbuild
-            lib_name, stem = Path(libs[src]).parent.parent.name, Path(libs[src]).stem
-            if lib_name not in lib_local:
-                lib_local[lib_name] = libbuild.load_local(M, lib_name)
-            lib_wide, per_obj = lib_local[lib_name]
-            local = {**lib_wide, **per_obj.get(stem, {})}
+        prefer, local = _lib_context(libs, src, lib_local)
         if in_lib and not any(s.name in syms or s.name in local for s, *_ in obj.functions()):
             continue                     # a library file the binary links nothing from
-        if lmap is not None:             # its own copy of a name several objects define
-            lmap.by_name.prefer = Path(libs[src]).name.lower() if in_lib else None
-            lmap.local = local
+        if lmap is not None:
+            lmap.by_name.prefer, lmap.local = prefer, local
         try:
             print(src.resolve().relative_to(ROOT))
         except ValueError:
@@ -1361,21 +1367,29 @@ def cmd_build(args):
     image = PEImage(GAME_EXE)
     sources = default_sources()
     per_file = compile_all(sources, ())
-    test_img, lmap = ltcg_link(image, syms, sources, per_file, ())
+    # libraries built from their own source (c5d lib) go in as they are, after the game code
+    from binfmt import CoffObject
+    libs = {src: obj_path for src, _co, obj_path in library_objects()}
+    per_file += [(src, CoffObject(o)) for src, o in libs.items()]
+    test_img, lmap = ltcg_link(image, syms, sources, per_file, (), list(libs.values()))
     convs = {}
     if (BUILD / "queue.csv").exists():
         with open(BUILD / "queue.csv", newline="") as fh:
             convs = {int(r["entry"], 16): r["conv"] for r in csv.DictReader(fh)}
     items = []
+    lib_local = {}
     for src, obj in per_file:
+        prefer, local = _lib_context(libs, src, lib_local)
+        lmap.by_name.prefer, lmap.local = prefer, local
         for sym, sec, start, end in obj.functions():
-            if sym.name not in syms:
+            va = local.get(sym.name, syms.get(sym.name))
+            if va is None:
                 continue
-            va = syms[sym.name]
             size = FUNC_SIZES.get(va, end - start)
             refs = obj_refs_of(sec, start, end)
             res = ltcg.compare(sym.name, image, va, size, test_img, lmap, syms, refs)
-            items.append(hybrid.Item(sym.name, va, size, res, refs, convs.get(va, ""), str(src)))
+            items.append(hybrid.Item(sym.name, va, size, res, refs, convs.get(va, ""), str(src),
+                                     prefer, local))
     r = hybrid.build(GAME_EXE, image, test_img, lmap, syms, items, state / CFG["target_exe"],
                      diff=args.diff, force=args.force)
     text = hybrid.report(r, ROOT)

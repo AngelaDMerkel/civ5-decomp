@@ -131,13 +131,25 @@ build. Nobody hand-writes OpenSSL.
 - That deletes other people's matches, so it's a maintainer decision. The credit stays in git history and on the
   server.
 
-### 6. CI and the hybrid build
+### 6. CI and the hybrid build (built)
 
-- `verify.yml`: cache + fetch the vc8 compiler and the OpenSSL tarball (pinned hashes, Wayback fallback like
-  vc2008.sh), run `c5d lib build`, and match in fingerprint mode as now. Fingerprints already cover these
-  addresses.
-- `c5d build` (hybrid): library functions are written in place like matched game functions, so the
-  byte-identical rebuild includes OpenSSL compiled from its own source.
+- **`.github/ci/vc2005.sh`:** downloads Microsoft's *Windows SDK for Vista, Feb 2007 Update* ISO (Wayback
+  Machine copy of the same URL as the fallback), checks its SHA-256, and unpacks only the x86 compiler MSI with
+  7-Zip + msiextract, dropping the cross compilers. The VC8 runtime cl.exe loads (`Microsoft.VC80.CRT`
+  8.0.50608.0 in its manifest) comes from the ISO's runtime cab and goes next to cl.exe as a private
+  assembly, so Wine needs nothing installed. Nothing is redistributed.
+- **`verify.yml`:** installs `p7zip-full`; caches the unpacked compiler (`msvc8`, key
+  `vc2005-sp1-winsdk-vista-feb2007-v1`); checks its banner and adds `msvc8_bin` to `config.local.json`. The
+  vendored source is in the repo, so there's no tarball to fetch, and `c5d match` builds the library itself.
+  `build/*/libs` joins the object cache, so the library isn't recompiled under Wine every run.
+  - Failing soft: if the download or the banner check fails, the run warns and matches without the library,
+    exactly as before. Until the duplicates go (step 4) that loses nothing. After step 4 a missing compiler
+    would show up as the 130 duplicates' addresses no longer matching, so Report would fail. That's the right
+    signal then.
+- **`c5d build` (hybrid):** links the library objects too and places library functions with their object's
+  statics and library-local addresses. The hybrid's code/table split now also counts `mov edi, edi` as
+  alignment filler, which VS2005 uses between code and switch tables. **Result: 3,236 functions (452,573 bytes)
+  rebuilt from source in place, OpenSSL included; the exe is byte-identical (SHA-256).**
 
 ## Order of work
 
@@ -150,7 +162,8 @@ build. Nobody hand-writes OpenSSL.
 3. **Done:** library objects in the link and compare, file statics, library-local addresses, the
    functions Ghidra missed, two-switch tables, status and the PROGRESS line.
 4. Retire the 130 hand-matched duplicates.
-5. CI (`vc2005.sh`, tarball cache) and the hybrid build.
+5. **Done locally:** CI (`vc2005.sh`, `verify.yml`) and the hybrid build. The CI steps get their first real
+   run on the next push; they fail soft.
 
 ### 7. Claim server (`server/`)
 
