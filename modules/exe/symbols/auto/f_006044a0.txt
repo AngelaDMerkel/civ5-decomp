@@ -1,0 +1,1 @@
+0x006044a0 ?InsertBefore@LinkedList_006044a0@@QAEXHH@Z

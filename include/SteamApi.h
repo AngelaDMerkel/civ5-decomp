@@ -105,3 +105,37 @@ public:
 
 // src: SDK
 extern "C" __declspec(dllimport) ISteamUtils* SteamUtils();
+
+// src: SDK
+class ISteamUser
+{
+public:
+    virtual void v00() = 0;
+    // src: SDK
+    virtual bool BLoggedOn() = 0;
+};
+
+// src: SDK
+extern "C" __declspec(dllimport) ISteamUser* SteamUser();
+
+// src: SDK
+class ISteamUserStats
+{
+public:
+    // src: SDK
+    virtual bool RequestCurrentStats() = 0;
+    virtual void v01() = 0;
+    virtual void v02() = 0;
+    virtual void v03() = 0;
+    virtual void v04() = 0;
+    virtual void v05() = 0;
+    virtual void v06() = 0;
+    virtual void v07() = 0;
+    virtual void v08() = 0;
+    virtual void v09() = 0;
+    // src: SDK
+    virtual bool StoreStats() = 0;
+};
+
+// src: SDK
+extern "C" __declspec(dllimport) ISteamUserStats* SteamUserStats();

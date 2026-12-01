@@ -1,0 +1,3 @@
+0x00493a20 ?SetCursorClipped@UnkWindow_00493a20@@QAEX_N@Z
+0x00939994 __imp__GetWindowInfo@8
+0x00939998 __imp__ClipCursor@4

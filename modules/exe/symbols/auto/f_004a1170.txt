@@ -1,0 +1,3 @@
+0x004a1170 ?Update@SteamStatsSync_004a1170@@QAEXXZ
+0x00939e3c __imp__SteamUserStats
+0x00939e38 __imp__SteamUser

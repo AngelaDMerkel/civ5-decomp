@@ -1,0 +1,2 @@
+0x00833d30 ?Add@UnkEntryList_00833d30@@QAEHHHH@Z
+0x009c89b4 ?g_unk_009c89b4@@3QBDB

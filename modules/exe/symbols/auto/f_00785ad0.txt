@@ -1,0 +1,4 @@
+0x00785ad0 ?SetViewMatrix@UnkCamera_00785ad0@@QAEXPBUD3DXMATRIX@@@Z
+0x0080e766 _D3DXMatrixInverse@12
+0x0080e74e _D3DXVec3TransformNormal@12
+0x00b30fdc ?g_forward_00b30fdc@@3UD3DXVECTOR3@@B

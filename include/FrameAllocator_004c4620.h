@@ -84,6 +84,13 @@ struct FrameRecordA0_004c4620
     int m_aData[0x28];
 };
 
+
+// src: GUESS (confidence: low)
+struct FrameRecord10_004c4620
+{
+    int m_aData[4];
+};
+
 // src: GUESS (confidence: low)
 struct FrameRecord80_004c4620
 {
@@ -97,6 +104,18 @@ struct FrameCommandPair16_004c4620
 
     short m_sA;
     short m_sB;
+};
+
+// src: GUESS (confidence: low)
+struct FrameCommandG_004c4620
+{
+    FrameCommandG_004c4620() : m_fX(0.0f), m_fY(0.0f), m_fZ(0.0f) {}
+
+    int m_iUnused;
+    FrameCommandPair16_004c4620 m_kPair;
+    float m_fX;
+    float m_fY;
+    float m_fZ;
 };
 
 // src: GUESS (confidence: low)
@@ -152,6 +171,8 @@ public:
     FrameCommandD_004c4620* AllocCommandD();
     // src: GUESS (confidence: low) [0x004960e0]
     FrameCommandE_004c4620* AllocCommandE();
+    // src: GUESS (confidence: low) [0x006cc3b0]
+    FrameCommandG_004c4620* AllocCommandG();
     // src: GUESS (confidence: low) [0x004c45c0]
     FrameCommandF_004c4620* AllocCommandF();
     // src: GUESS (confidence: low) [0x00666270]
@@ -171,6 +192,8 @@ public:
     struct FrameRecord190_004c4620* PushRecord190(const struct FrameRecord190_004c4620& kRecord);
     // src: GUESS (confidence: low) [0x006f6800]
     struct FrameRecordA0_004c4620* PushRecordA0(const struct FrameRecordA0_004c4620& kRecord);
+    // src: GUESS (confidence: low) [0x006f65c0]
+    struct FrameRecord10_004c4620* PushRecord10(const struct FrameRecord10_004c4620& kRecord);
     // src: GUESS (confidence: low) [0x006f68c0]
     struct FrameRecord80_004c4620* PushRecord80(const struct FrameRecord80_004c4620& kRecord);
 

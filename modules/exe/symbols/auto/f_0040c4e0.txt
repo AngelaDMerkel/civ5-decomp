@@ -1,0 +1,2 @@
+0x0040c4e0 ?HasDuplicateName_0040c4e0@@YG_NPBV?$list@UFixedName_0040c4e0@@V?$allocator@UFixedName_0040c4e0@@@std@@@std@@PAH@Z
+0x0093982c __imp___stricmp

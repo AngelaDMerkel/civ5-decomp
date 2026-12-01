@@ -1,0 +1,2 @@
+0x007977e0 ??$_Uninit_fill_n@PAUNamedEntry214_007977e0@@IU1@V?$allocator@UNamedEntry214_007977e0@@@std@@@std@@YAXPAUNamedEntry214_007977e0@@IABU1@AAV?$allocator@UNamedEntry214_007977e0@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0x00939600 __imp__strcpy_s

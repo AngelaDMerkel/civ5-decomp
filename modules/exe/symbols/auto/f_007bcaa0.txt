@@ -1,0 +1,2 @@
+0x007bcaa0 ?SetName@UnkNamed_007bcaa0@@QAEXPBD@Z
+0x009395b0 __imp_?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z

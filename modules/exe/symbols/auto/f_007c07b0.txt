@@ -1,0 +1,4 @@
+0x007c07b0 ?ToString@Vtbl_009c0154@@UAEXPADI@Z
+0x0093959c __imp_?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ
+0x00939604 __imp__sprintf_s
+0x009bd3e0 ??_C@_0IE@EIDEDME@NetVerifyVersion?5?3?5m_szExeCheck?$DN@

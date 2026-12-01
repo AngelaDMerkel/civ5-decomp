@@ -1,0 +1,2 @@
+0x00468910 ?RemoveChild@Vtbl_00a1a6a8@@UAE_NPAVUnkChild_00468910@@@Z
+0x00939800 __imp__memmove_s

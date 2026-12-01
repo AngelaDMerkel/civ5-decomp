@@ -1,0 +1,3 @@
+0x006da9f0 ?ReadLuaArgs_006da9f0@@YAXPAUlua_State@@PAUUnkLuaArgs_006da9f0@@@Z
+0x0088954c _lua_tointeger
+0x00889552 _lua_tonumber
