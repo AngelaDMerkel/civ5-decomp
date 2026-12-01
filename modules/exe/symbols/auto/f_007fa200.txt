@@ -1,0 +1,6 @@
+# src: GUESS (confidence: medium)
+0x007fa200 ?SetIfNonNeg_007fa200@@YAXMMMM@Z
+0x00b2fc68 ?g_f0_007fa200@@3MA
+0x00b2fc6c ?g_f1_007fa200@@3MA
+0x00b2fc70 ?g_f2_007fa200@@3MA
+0x00b2fc74 ?g_f3_007fa200@@3MA

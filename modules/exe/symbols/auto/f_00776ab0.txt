@@ -1,0 +1,2 @@
+# src: GUESS (confidence: medium)
+0x00776ab0 ?InsertAfter@List12_00776ab0@@QAEXII@Z
