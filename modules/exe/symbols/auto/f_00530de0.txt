@@ -1,0 +1,2 @@
+# src: GUESS (confidence: low) [0x00530de0]
+0x00530de0 ?Reset@UnknownStruct_00530de0@@QAEXXZ
