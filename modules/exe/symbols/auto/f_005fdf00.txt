@@ -1,0 +1,2 @@
+0x005fdf00 ??$_Random_shuffle@PAUShuffleItem_005fdf00@@H@std@@YAXPAUShuffleItem_005fdf00@@0PAH@Z
+0x00939624 __imp__rand

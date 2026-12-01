@@ -1,0 +1,2 @@
+0x005fa9a0 ?Add@SlotList_005fa9a0@@QAEXHHEE@Z
+0x00a1bc50 __real@3f800000

@@ -1,0 +1,10 @@
+0x005d57a0 ?PushLegendEntry_005d57a0@@YAXPAUlua_State@@PBDMMM@Z
+0x00889534 _lua_createtable
+0x0088951c _lua_pushstring
+0x00889558 _lua_pushnumber
+0x0088955e _lua_rawset
+0x00964204 ?g_szName_005d57a0@@3QBDB
+0x0096420c ?g_szColor_005d57a0@@3QBDB
+0x00964214 ?g_szR_005d57a0@@3QBDB
+0x00964218 ?g_szG_005d57a0@@3QBDB
+0x0096421c ?g_szB_005d57a0@@3QBDB

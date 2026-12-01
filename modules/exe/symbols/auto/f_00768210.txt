@@ -1,0 +1,11 @@
+0x00768210 ?lGetModSystemSetting_00768210@@YAHPAUlua_State@@@Z
+0x00b49338 ?g_pEngineOwner_00768210@@3PAUEngineOwner_00768210@@A
+0x008895fa _luaL_checklstring
+0x0088951c _lua_pushstring
+0x0093912c __imp_??0Results@Database@@QAE@PBD@Z
+0x00939070 __imp_?Execute@Connection@Database@@QBE_NAAVResults@2@PBDH@Z
+0x00939054 __imp_?Bind@Results@Database@@QAE_NHPBD_N@Z
+0x00939074 __imp_?Step@Results@Database@@QAE_NXZ
+0x00939078 __imp_?GetText@Results@Database@@QAEPBDH@Z
+0x00939084 __imp_??1Results@Database@@UAE@XZ
+0x0099bdbc ??_C@_0DD@LDMMOGGK@SELECT?5Value?5from?5ModSystemSetti@

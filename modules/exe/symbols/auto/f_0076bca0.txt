@@ -1,0 +1,4 @@
+0x0076bca0 ?lSetOptions_0076bca0@@YAHPAUlua_State@@@Z
+0x00b49338 ?g_pEngineOwner_0076bca0@@3PAUEngineOwner_0076bca0@@A
+0x0088954c _lua_tointeger
+0x00889546 _lua_toboolean

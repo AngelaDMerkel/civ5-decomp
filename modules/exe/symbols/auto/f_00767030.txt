@@ -1,0 +1,12 @@
+0x00767030 ?lGetActivatedModVersion_00767030@@YAHPAUlua_State@@@Z
+0x00b49338 ?g_pEngineOwner_00767030@@3PAUEngineOwner_00767030@@A
+0x008895fa _luaL_checklstring
+0x008895b8 _lua_pushnil
+0x00889540 _lua_pushinteger
+0x0093912c __imp_??0Results@Database@@QAE@PBD@Z
+0x00939070 __imp_?Execute@Connection@Database@@QBE_NAAVResults@2@PBDH@Z
+0x0093904c __imp_?Bind@Results@Database@@QAE_NHPBDH_N@Z
+0x00939074 __imp_?Step@Results@Database@@QAE_NXZ
+0x00939050 __imp_?GetInt@Results@Database@@QAEHH@Z
+0x00939084 __imp_??1Results@Database@@UAE@XZ
+0x0099b058 ??_C@_0ED@MMFMOEFF@SELECT?5Version?5from?5Mods?5where?5M@

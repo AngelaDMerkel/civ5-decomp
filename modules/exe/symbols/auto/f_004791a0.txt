@@ -1,0 +1,2 @@
+0x004791a0 ?WriteU16@Stream_004791a0@@QAEXPBG@Z
+0x00b41a84 ?g_byteOrder_00cb0ae4@@3HA

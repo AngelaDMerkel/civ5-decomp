@@ -1,0 +1,1 @@
+0x00668f20 ??$_Remove_copy@V?$_Vector_iterator@UIdPair_00668f20@@V?$allocator@UIdPair_00668f20@@@std@@@std@@V12@UIdPair_00668f20@@@std@@YA?AV?$_Vector_iterator@UIdPair_00668f20@@V?$allocator@UIdPair_00668f20@@@std@@@0@V10@00ABUIdPair_00668f20@@U_Range_checked_iterator_tag@0@@Z

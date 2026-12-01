@@ -1,0 +1,7 @@
+0x006da710 ?LuaReadVec2_006da710@@YAXPAUlua_State@@HPAUVec2_006da710@@@Z
+0x00889552 _lua_tonumber
+0x00889576 _lua_settop
+0x00889582 _lua_getfield
+0x00889618 _luaL_checktype
+0x00985980 ?g_szX_006da710@@3QBDB
+0x00985984 ?g_szY_006da710@@3QBDB

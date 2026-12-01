@@ -1,0 +1,2 @@
+0x00795a50 ??$_Copy_opt@PAUTextEntry_00795a50@@PAU1@Urandom_access_iterator_tag@std@@@std@@YAPAUTextEntry_00795a50@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0x00939600 __imp__strcpy_s

@@ -1,0 +1,7 @@
+0x0088c0e0 _SSL_shutdown
+0x0088bf20 _SSL_free
+0x0088b680 _SSL_CTX_free
+0x0089c2e0 _ERR_free_strings
+0x0089bdc0 _EVP_cleanup
+0x0089b6b0 _CRYPTO_cleanup_all_ex_data
+0x007dca70 ?ShutdownSsl@SslConnection_007dca70@@QAEXXZ

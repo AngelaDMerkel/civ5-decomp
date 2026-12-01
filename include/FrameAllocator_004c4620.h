@@ -194,6 +194,12 @@ public:
     struct FrameRecordA0_004c4620* PushRecordA0(const struct FrameRecordA0_004c4620& kRecord);
     // src: GUESS (confidence: low) [0x006f65c0]
     struct FrameRecord10_004c4620* PushRecord10(const struct FrameRecord10_004c4620& kRecord);
+    // src: GUESS (confidence: low) [0x006f6620]
+    struct FrameRecord10_004c4620* PushRecord10Type6C(const struct FrameRecord10_004c4620& kRecord);
+    // src: GUESS (confidence: low) [0x006f6680]
+    struct FrameRecord10_004c4620* PushRecord10Type6D(const struct FrameRecord10_004c4620& kRecord);
+    // src: GUESS (confidence: low) [0x006f66e0]
+    struct FrameRecord10_004c4620* PushRecord10Type6F(const struct FrameRecord10_004c4620& kRecord);
     // src: GUESS (confidence: low) [0x006f68c0]
     struct FrameRecord80_004c4620* PushRecord80(const struct FrameRecord80_004c4620& kRecord);
 

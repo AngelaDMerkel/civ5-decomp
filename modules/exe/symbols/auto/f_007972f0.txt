@@ -1,0 +1,2 @@
+0x007972f0 ??$_Fill@PAUTextEntry_007972f0@@U1@@std@@YAXPAUTextEntry_007972f0@@0ABU1@@Z
+0x00939600 __imp__strcpy_s

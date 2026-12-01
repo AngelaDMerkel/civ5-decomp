@@ -1,0 +1,2 @@
+0x006f66e0 ?PushRecord10Type6F@FrameAllocator_004c4620@@QAEPAUFrameRecord10_004c4620@@ABU2@@Z
+0x00939414 __imp__InterlockedExchangeAdd@8

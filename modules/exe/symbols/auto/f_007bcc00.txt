@@ -1,0 +1,5 @@
+0x007bcc00 ?SetFontWeight@FontHolder_007bcc00@@QAEXJ@Z
+0x00889ce2 _memset
+0x009391e4 __imp__GetObjectA@12
+0x00939204 __imp__DeleteObject@4
+0x009391bc __imp__CreateFontIndirectA@4

@@ -1,0 +1,2 @@
+0x0050cf50 ?Project@Projector_0050cf50@@QAEPAUVec2_0050cf50@@PAU2@PBUVec3_0050cf50@@@Z
+0x00c165e0 ?g_viewProj_0050cf50@@3UMatrix44_0050cf50@@A

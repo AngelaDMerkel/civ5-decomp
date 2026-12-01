@@ -1,0 +1,1 @@
+0x005608f0 ?FindIndex@NameTable_005608f0@@QAEIABUNameRef_005608f0@@@Z

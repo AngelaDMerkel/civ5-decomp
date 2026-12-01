@@ -1,0 +1,11 @@
+0x005cd6b0 ?_Incsize@?$list@UListItem_005cd6b0@@V?$allocator@UListItem_005cd6b0@@@std@@@std@@IAEXI@Z
+0x009395a8 __imp_??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z
+0x00939594 __imp_??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+0x00939598 __imp_??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+0x00939590 __imp_?_Raise_handler@std@@3P6AXABVexception@stdext@@@ZA
+0x0093958c __imp_?_Throw@std@@YAXABVexception@stdext@@@Z
+0x00a13e70 ??_C@_07CIFAGBMG@unknown?$AA@
+0x00a13e7c ??_7exception@stdext@@6B@
+0x00a13e8c ??_7logic_error@std@@6B@
+0x00a13e9c ??_7length_error@std@@6B@
+0x00a15f48 ??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@

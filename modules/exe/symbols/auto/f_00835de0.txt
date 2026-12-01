@@ -1,0 +1,3 @@
+0x00835de0 ?Upload@DynamicBuffer_00835de0@@QAEXXZ
+0x00889ce8 _memcpy
+0x02ea1444 ?g_pImmediateContext_02ea1444@@3PAUID3D11DeviceContext@@A

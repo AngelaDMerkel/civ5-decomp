@@ -18,6 +18,9 @@ public:
     virtual long __stdcall Slot08() = 0;
     virtual long __stdcall Slot09() = 0;
     virtual long __stdcall Slot10(int first, int second) = 0;
+    virtual long __stdcall Slot11() = 0;
+    // src: GUESS (confidence: medium)
+    virtual long __stdcall GetDesc(void* desc) = 0;
 };
 
 // src: GUESS (confidence: low) [0x02f65e3e]

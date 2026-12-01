@@ -1,0 +1,1 @@
+0x006b6990 ?UnionOffset@Rect_006b6990@@QAEXABV1@ABUVec2_006b6990@@@Z

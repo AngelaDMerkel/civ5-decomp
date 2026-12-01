@@ -1,0 +1,3 @@
+0x00823b90 ?GetBackBufferFormat_00823b90@@YGXPAI0@Z
+0x00889ce2 _memset
+0x02ea1440 ?g_comObject_03010580@@3PAVUnkComObject_03010580@@A
