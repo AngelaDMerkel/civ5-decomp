@@ -154,12 +154,17 @@ def stub_sizes(names, syms):
 
 
 def make_stubs(ctx, names, asm_path, obj_path, syms=None):
-    """Placeholder definitions for not-yet-decompiled symbols, sized by stub_sizes."""
+    """Placeholder definitions for not-yet-decompiled symbols, sized by stub_sizes.
+
+    Each one is a label followed by `ORG $+size`, not `db size dup (0)`: ml.exe is slow at
+    expanding dup (about 30 s for the 2014 exe's 2.4 MB of stubs), and the layout is the
+    same. The `dd 0` at the end is needed: without real data after the last ORG, ml writes
+    an empty section and every stub ends up at the same address."""
     lines = [".386", ".model flat", "option casemap:none", ".data"]
     sizes = stub_sizes(names, syms)
     for n in names:
-        lines += [f"PUBLIC {n}", f"{n} db {sizes[n]} dup (0)"]
-    lines.append("END")
+        lines += [f"PUBLIC {n}", f"{n} LABEL BYTE", f"ORG $+{sizes[n]}"]
+    lines += ["dd 0", "END"]
     asm_path.write_text("\n".join(lines) + "\n")
     r = subprocess.run([*ctx.tool(ctx.ml), "/nologo", "/c", "/coff", f"/Fo{ctx.wp(obj_path)}",
                         ctx.wp(asm_path)],
