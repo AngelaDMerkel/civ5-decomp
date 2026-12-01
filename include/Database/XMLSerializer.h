@@ -6,6 +6,9 @@
 #include <string>
 #include <iosfwd>
 
+// The element handle the loader walks the document with (db-only type).
+class XmlElement_10076390;
+
 namespace Database {
 
 class Connection;
@@ -13,6 +16,10 @@ class ResultsCache;
 
 class XMLSerializer {
 public:
+    // src: EXE [0x10076690]
+    CVGAMEDATABASE_API bool Load(const wchar_t* wszFilename);
+    // src: EXE [0x10076640]
+    CVGAMEDATABASE_API bool LoadFromMemory(const wchar_t* wszFilename, char* szMemory, unsigned int uiSize);
     // src: EXE [0x100765c0]
     CVGAMEDATABASE_API bool Load(const wchar_t* wszFilename, ResultsCache& kCache);
     // src: EXE [0x10076390]
@@ -31,6 +38,27 @@ public:
     CVGAMEDATABASE_API void ClearPackageTagList();
 
 private:
+    // Handlers for the top-level elements of a database XML file.
+    // src: GUESS 0x10072900 (confidence: medium)
+    bool ReadTable(XmlElement_10076390* pElement);
+    // src: GUESS 0x100730c0 (confidence: medium)
+    bool ReadIndex(XmlElement_10076390* pElement);
+    // src: GUESS 0x10072240 (confidence: medium)
+    bool ReadDeleteMissingReferences(XmlElement_10076390* pElement);
+    // src: GUESS 0x10076120 (confidence: medium)
+    bool ReadTableData(XmlElement_10076390* pElement, ResultsCache& kCache);
+    // Row, Replace, InsertOrIgnore and InsertOrAbort elements (iConflict picks which).
+    // src: GUESS 0x10073d10 (confidence: medium)
+    bool ReadRow(XmlElement_10076390* pRow, ResultsCache& kCache, const char* szTable, unsigned int uiTableLength, int iConflict);
+    // src: GUESS 0x100758e0 (confidence: medium)
+    bool ReadDelete(XmlElement_10076390* pRow, ResultsCache& kCache, const char* szTable, unsigned int uiTableLength);
+    // src: GUESS 0x10074a50 (confidence: medium)
+    bool ReadUpdate(XmlElement_10076390* pRow, ResultsCache& kCache, const char* szTable, unsigned int uiTableLength);
+
+    // Reads the whole file into *ppBuffer, growing it to fit; doesn't use the object.
+    // src: GUESS (confidence: medium) [0x10071650]
+    bool ReadFileToBuffer(const wchar_t* wszPath, void** ppBuffer, unsigned int* pCapacity, unsigned int* pOutSize);
+
     // When the table is on the package-tag list, adds a PackageID column and the
     // current package tag to the row being built.
     // src: GUESS 0x10073850 (confidence: medium)

@@ -1,0 +1,8 @@
+0x10007af0 ??0Results@Database@@QAE@ABV01@@Z
+0x10078a2c ??_7Results@Database@@6B@
+0x1000ecc0 ?Free_1000ecc0@@YAXPAX@Z
+0x10025040 ?DupStr_10025040@@YAPBDPAXPBD@Z
+0x100789b8 _g_alloc_100789b8
+0x10015190 _sqlite3_sql
+0x10002c20 ?PrepareCommand_10002c20@@YA_NPAUCommand@Database@@PBDH@Z
+0x10076ad6 ??2@YAPAXI@Z

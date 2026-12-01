@@ -1,0 +1,3 @@
+0x100039b0 ?Execute@Connection@Database@@QBE_NAAVResults@2@PBDH@Z
+0x10002c20 ?PrepareCommand_10002c20@@YA_NPAUCommand@Database@@PBDH@Z
+0x10007bd0 ?SetCommand@ResultsExt_10007bd0@@QAE_NABUCommand@Database@@@Z

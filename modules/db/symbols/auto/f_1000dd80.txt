@@ -1,0 +1,3 @@
+0x1000dd80 ?Prepare@ResultsCache@Database@@QAEPAVResults@2@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDH@Z
+0x100039b0 ?Execute@Connection@Database@@QBE_NAAVResults@2@PBDH@Z
+0x10006740 ?Reset@Results@Database@@QAE_NXZ

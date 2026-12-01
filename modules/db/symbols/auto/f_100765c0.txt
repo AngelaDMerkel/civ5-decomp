@@ -1,0 +1,7 @@
+0x100765c0 ?Load@XMLSerializer@Database@@QAE_NPB_WAAVResultsCache@2@@Z
+0x10071650 ?ReadFileToBuffer@XMLSerializer@Database@@AAE_NPB_WPAPAXPAI2@Z
+0x10001b20 ?Sprintf512_10001b20@@YAHPADPBDZZ
+0x100028e0 ?LogError@Connection@Database@@QBEXPBD@Z
+0x10076390 ?LoadFromMemory@XMLSerializer@Database@@QAE_NPB_WPADIAAVResultsCache@2@@Z
+0x10081f08 ??_C@_0CB@NPMEDBCP@Database?3?3XMLSerializer?5?$CI?$CFs?$CJ?3?5?$CFs@
+0x10082704 ??_C@_0BO@DAMKHDMJ@Cannot?5load?5file?5into?5memory?4?$AA@

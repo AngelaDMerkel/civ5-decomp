@@ -1,0 +1,13 @@
+0x1000ad60 ?ParseNode@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x10078c60 ?g_xmlWhitespace_10078c60@@3QBEB
+0x10078d60 ?g_xmlNodeName_10078d60@@3QBEB
+0x10078e60 ?g_xmlAttrName_10078e60@@3QBEB
+0x1000b080 ?Parse@XmlDocument_1000b080@@QAE_NPAD@Z
+0x1000abb0 ?ParseElement@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x1000a750 ?ParseAttributes@XmlDocument_1000b080@@QAE_NAAPADPAUXmlNode_1000b080@@@Z
+0x1000aeb0 ?ParseContents@XmlDocument_1000b080@@QAE_NAAPADPAUXmlNode_1000b080@@@Z
+0x1000ac80 ?SkipXmlDeclaration@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x10009970 ?SkipProcessingInstruction@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x100099a0 ?SkipComment@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x100099d0 ?SkipCData@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
+0x10009a00 ?SkipDoctype@XmlDocument_1000b080@@QAEPAUXmlNode_1000b080@@AAPAD@Z
