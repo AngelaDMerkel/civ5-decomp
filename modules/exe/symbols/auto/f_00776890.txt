@@ -1,0 +1,7 @@
+0x00776890 ?lIterStart_00776890@@YAHPAUlua_State@@@Z
+0x00889618 _luaL_checktype
+0x00889570 _lua_pushvalue
+0x008895ac _lua_rawgeti
+0x0088957c _lua_type
+0x00889576 _lua_settop
+0x00889540 _lua_pushinteger

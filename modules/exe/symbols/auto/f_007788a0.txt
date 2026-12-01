@@ -1,0 +1,8 @@
+0x007788a0 ?lSetOverlayNotificationPosition@@YAHPAUlua_State@@@Z
+0x0088967e _luaL_checkoption
+0x00939e24 __imp__SteamUtils
+0x009a0658 ??_C@_0O@NAHBKKOE@bottom_right?$AA?$AA@
+0x009a0624 ??_C@_08PLPBDHIL@top_left?$AA@
+0x009a0630 ??_C@_09GAGOKEPG@top_right?$AA@
+0x009a063c ??_C@_0M@JIMDKNMP@bottom_left?$AA@
+0x009a0648 ??_C@_0N@BBLMBDOF@bottom_right?$AA@

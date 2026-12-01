@@ -1,0 +1,2 @@
+0x004c45c0 ?AllocCommandF@FrameAllocator_004c4620@@QAEPAUFrameCommandF_004c4620@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8

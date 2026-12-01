@@ -75,3 +75,33 @@ public:
 
 // src: SDK
 extern "C" __declspec(dllimport) ISteamMatchmaking* SteamMatchmaking();
+
+// src: SDK
+enum ENotificationPosition
+{
+    k_EPositionTopLeft = 0,
+    k_EPositionTopRight = 1,
+    k_EPositionBottomLeft = 2,
+    k_EPositionBottomRight = 3
+};
+
+// src: SDK
+class ISteamUtils
+{
+public:
+    virtual void v00() = 0;
+    virtual void v01() = 0;
+    virtual void v02() = 0;
+    virtual void v03() = 0;
+    virtual void v04() = 0;
+    virtual void v05() = 0;
+    virtual void v06() = 0;
+    virtual void v07() = 0;
+    virtual void v08() = 0;
+    virtual void v09() = 0;
+    // src: SDK
+    virtual void SetOverlayNotificationPosition(ENotificationPosition eNotificationPosition) = 0;
+};
+
+// src: SDK
+extern "C" __declspec(dllimport) ISteamUtils* SteamUtils();

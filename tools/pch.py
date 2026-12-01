@@ -56,6 +56,10 @@ def apply(src, flags, build_root, compiler, tool_cmd, env, winpath, digest=""):
     with _lock:
         if not (pch.exists() and obj.exists()):
             _build(out, headers, flags, compiler, tool_cmd, env, winpath)
+    # objects compiled through this PCH are cached under its contents: a rebuilt PCH
+    # (CI doesn't keep build/pch) must not be linked with objects made from an older one
+    import objcache
+    objcache.register_pch(winpath(pch), (pch, obj))
     return [*flags, f"/I{winpath(out)}", f"/FI{HEADER}", f"/Yu{HEADER}",
             f"/Fp{winpath(pch)}"], obj
 

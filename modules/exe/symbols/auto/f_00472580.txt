@@ -1,0 +1,3 @@
+0x00472580 ?AddUnique@UnkWatchList_00472580@@QAEXH@Z
+0x0093930c __imp__EnterCriticalSection@4
+0x00939310 __imp__LeaveCriticalSection@4

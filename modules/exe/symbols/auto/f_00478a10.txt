@@ -1,0 +1,2 @@
+0x00478a10 ?SwapBytes32_00478a10@@YAXPAXH@Z
+0x00b41a84 ?g_byteOrder_00cb0ae4@@3HA

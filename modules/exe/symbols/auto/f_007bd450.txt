@@ -1,0 +1,4 @@
+0x007bd450 ?SetFaceName@FontHolder_00638ed0@@UAEXPBD@Z
+0x00889ce2 _memset
+0x009391e4 __imp__GetObjectA@12
+0x00939808 __imp__strncpy_s

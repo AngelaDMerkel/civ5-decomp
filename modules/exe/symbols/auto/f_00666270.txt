@@ -1,0 +1,3 @@
+0x00666270 ?AllocRecord314@FrameAllocator_004c4620@@QAEPAUFrameRecord314_004c4620@@XZ
+0x00939414 __imp__InterlockedExchangeAdd@8
+0x00889ce2 _memset

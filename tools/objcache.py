@@ -8,6 +8,9 @@ file, or in include/; an angle-bracket name only in include/. Names found nowher
 project are toolchain headers, covered by the compiler path. Resolution is redone for every key, so a header added later that shadows
 one is picked up. A computed `#include MACRO` or an /I or /FI flag falls back to hashing
 every header in include/ and src/.
+An object compiled through a precompiled header (/Fp) is also keyed on that PCH's files
+(tools/pch.py registers them): each PCH build gets its own signature, and a /GL object
+linked with a different build of its PCH fails with LNK2011.
 Entries are written to a temp name and renamed into place, so parallel workers can share it.
 A cache hit refreshes the entry's mtime, so the mtime says when an entry was last used;
 prune() deletes entries a full build didn't use and nobody has used for a while.
@@ -30,6 +33,13 @@ HEADER_EXTS = {".h", ".hpp", ".hh", ".inl", ".inc"}
 INCLUDE_LINE = re.compile(rb"^[ \t]*#[ \t]*include\b(.*)$", re.M)
 INCLUDE_NAME = re.compile(rb'^[ \t]*(?:"([^"]+)"|<([^>]+)>)')
 SEARCH_FLAGS = ("/I", "-I", "/FI", "-FI")
+_pch_files = {}             # /Fp argument -> the PCH's local files (.pch, .obj)
+
+
+def register_pch(fp_arg, files):
+    """Record the local files of the PCH that `/Fp<fp_arg>` names (which can be a Wine
+    path), so objects compiled through it are keyed on its contents."""
+    _pch_files[fp_arg] = tuple(Path(f) for f in files)
 
 
 @lru_cache(maxsize=None)
@@ -109,6 +119,10 @@ def key(root, compiler, flags, src):
     if not any(f.upper().startswith(t.upper()) for f in flags for t in SEARCH_FLAGS):
         deps = includes_digest(root, src)
     h.update(b"inc:" + deps.encode() if deps else b"all:" + headers_digest(str(root)).encode())
+    for f in flags:
+        if f[:3].upper() in ("/FP", "-FP"):
+            for p in _pch_files.get(f[3:], (Path(f[3:]),)):
+                h.update(b"pch:" + (_file(p)[0] if p.is_file() else b"missing"))
     return h.hexdigest()[:40]
 
 

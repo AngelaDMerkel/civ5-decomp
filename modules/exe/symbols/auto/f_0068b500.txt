@@ -1,0 +1,3 @@
+0x0068b500 ?Apply@UnkCurve_0068b500@@QBEMM@Z
+0x00a1bc50 _g_float_009f72f4
+0x00889ec6 __CIpow

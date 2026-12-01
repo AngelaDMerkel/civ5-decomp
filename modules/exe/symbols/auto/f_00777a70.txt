@@ -1,0 +1,10 @@
+0x00777a70 ?SetTracebackField_00777a70@@YAXPAUlua_State@@@Z
+0x00889582 _lua_getfield
+0x0088957c _lua_type
+0x0088960c _luaL_error
+0x00889594 _lua_remove
+0x00889528 _lua_setfield
+0x009a0160 ??_C@_05GFCDIDHO@debug?$AA@
+0x009a0168 ??_C@_09GPFEECNC@traceback?$AA@
+0x009a0174 ??_C@_0CE@GKDPNIM@Cannot?5find?5debug?4traceback?5meth@
+0x009a0198 ??_C@_0L@GILCOHLK@traceback?$AA?$AA@

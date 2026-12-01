@@ -1,0 +1,6 @@
+0x006db2b0 ?ReadShortPair_006db2b0@@YAXPAUlua_State@@PAUShortPair_006db2b0@@@Z
+0x0088952e _lua_gettop
+0x0088960c _luaL_error
+0x0088954c _lua_tointeger
+0x00985bbc ??_C@_0BM@BOFOKECO@Invalid?5number?5of?5arguments?$AA@
+0x00985aac ??_C@_0CE@NCOELBNN@No?5longer?5supported?4?5Talk?5to?5Mar@

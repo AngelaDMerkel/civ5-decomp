@@ -120,6 +120,25 @@ struct FrameRectCommand_004c4620
 };
 
 // src: GUESS (confidence: low)
+struct FrameCommandF_004c4620
+{
+    FrameCommandF_004c4620() : m_a(0), m_b(0), m_c(0), m_d(0), m_e(0), m_f(0) {}
+
+    int m_a;
+    int m_b;
+    int m_c;
+    int m_d;
+    int m_e;
+    int m_f;
+};
+
+// src: GUESS (confidence: low)
+struct FrameRecord314_004c4620
+{
+    int m_aData[0xc5];
+};
+
+// src: GUESS (confidence: low)
 class FrameAllocator_004c4620
 {
 public:
@@ -133,6 +152,10 @@ public:
     FrameCommandD_004c4620* AllocCommandD();
     // src: GUESS (confidence: low) [0x004960e0]
     FrameCommandE_004c4620* AllocCommandE();
+    // src: GUESS (confidence: low) [0x004c45c0]
+    FrameCommandF_004c4620* AllocCommandF();
+    // src: GUESS (confidence: low) [0x00666270]
+    FrameRecord314_004c4620* AllocRecord314();
     // src: GUESS (confidence: low) [0x004c1b00]
     FrameCommandPair16_004c4620* AllocPair6f();
     // src: GUESS (confidence: low) [0x004c1b60]

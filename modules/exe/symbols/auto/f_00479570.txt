@@ -1,0 +1,2 @@
+0x00479570 ?Write16@Stream_00479570@@QAEXPAX@Z
+0x00b41a84 ?g_byteOrder_00cb0ae4@@3HA

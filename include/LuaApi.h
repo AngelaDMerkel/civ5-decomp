@@ -11,6 +11,7 @@ typedef int (*lua_CFunction)(lua_State* L);
 #define LUA_GLOBALSINDEX (-10002)
 #define lua_upvalueindex(i) (LUA_GLOBALSINDEX - (i))
 #define LUA_TNIL 0
+#define LUA_TFUNCTION 6
 #define LUA_NOREF (-2)
 #define LUA_TTABLE 5
 
@@ -58,6 +59,8 @@ int luaL_optinteger(lua_State* L, int numArg, int def);
 void luaL_where(lua_State* L, int lvl);
 unsigned int lua_objlen(lua_State* L, int idx);
 int luaL_checkinteger(lua_State* L, int numArg);
+void luaL_checktype(lua_State* L, int narg, int t);
+int luaL_checkoption(lua_State* L, int narg, const char* def, const char* const lst[]);
 const char* lua_pushfstring(lua_State* L, const char* fmt, ...);
 void* lua_touserdata(lua_State* L, int idx);
 int lua_next(lua_State* L, int idx);
