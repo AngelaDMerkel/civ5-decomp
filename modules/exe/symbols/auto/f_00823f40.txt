@@ -1,0 +1,8 @@
+0x00823f40 ?ReleaseStateCaches_00823f40@@YAXXZ
+0x02ea1450 ?g_apStatesA_02ea1450@@3PAPAUIUnknown_00823f40@@A
+0x02ea1850 ?g_apStatesB_02ea1850@@3PAPAUIUnknown_00823f40@@A
+0x02ea18d0 ?g_apStatesC_02ea18d0@@3PAPAUIUnknown_00823f40@@A
+0x02ea1cd0 ?g_apStatesD_02ea1cd0@@3PAPAUIUnknown_00823f40@@A
+0x02ea20dc ?g_uStatesA_02ea20dc@@3IA
+0x02ea20e0 ?g_uStatesB_02ea20e0@@3IA
+0x02ea20e4 ?g_uStatesC_02ea20e4@@3IA

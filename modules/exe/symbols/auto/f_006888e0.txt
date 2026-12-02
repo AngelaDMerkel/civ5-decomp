@@ -1,0 +1,1 @@
+0x006888e0 ?AddCommand@DrawBatch_006888e0@@QAEXABURect16_006888e0@@HHFFE@Z

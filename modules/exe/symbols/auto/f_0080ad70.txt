@@ -1,0 +1,1 @@
+0x0080ad70 ?ListRemove_0080ad70@@YAXPAUListOwner_0080ad70@@PAUListNode_0080ad70@@@Z

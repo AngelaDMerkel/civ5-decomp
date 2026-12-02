@@ -1,0 +1,3 @@
+0x0055bb20 ?Evaluate@LinearRange_0055bb20@@QAEMM@Z
+0x009395cc __imp_?infinity@?$numeric_limits@M@std@@SAMXZ
+0x00a1bcd0 __mask@@NegFloat@

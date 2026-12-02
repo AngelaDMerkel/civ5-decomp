@@ -1,0 +1,2 @@
+0x004d7550 ?GetGlyphIndex@GlyphFont_004d7550@@QAEI_W@Z
+0x009391b4 __imp__GetCharacterPlacementW@24

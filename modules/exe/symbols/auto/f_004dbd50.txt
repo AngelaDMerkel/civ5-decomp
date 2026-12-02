@@ -1,0 +1,2 @@
+0x004dbd50 ?GetBoneTransform_004dbd50@@YA?AUMatrix44_004dbd50@@PBUBoneSet_004dbd50@@H@Z
+0x00a1bc50 __real@3f800000

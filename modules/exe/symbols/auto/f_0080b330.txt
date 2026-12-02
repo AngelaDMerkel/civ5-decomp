@@ -1,0 +1,10 @@
+0x0080b330 ?InstallHooks_0080b330@@YAHPAX00P6AXHH@ZP6AX0@Z000@Z
+0x00b2fd1c ?g_pHookContext_00b2fd1c@@3PAXA
+0x02c72d2c ?g_bHooksReady_02c72d2c@@3HA
+0x02c72d10 ?g_pfnHook1_02c72d10@@3PAXA
+0x02c72d14 ?g_pfnHook2_02c72d14@@3PAXA
+0x02c72d18 ?g_fn_0080b300@@3P6AXHH@ZA
+0x02c72d1c ?g_freeHook_02de1e8c@@3P6AXPAX@ZA
+0x02c72d20 ?g_pfnHook5_02c72d20@@3PAXA
+0x02c72d24 ?g_pfnHook6_02c72d24@@3PAXA
+0x02c72d28 ?g_pfnHook7_02c72d28@@3PAXA

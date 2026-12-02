@@ -1,0 +1,11 @@
+0x00776400 ?l_GetHeapMemoryUsage_00776400@@YAHPAUlua_State@@@Z
+0x0099f814 ?g_szNumRegions_0099f814@@3QBDB
+0x0099f820 ?g_szCurrentAllocatedBytes_0099f820@@3QBDB
+0x0099f838 ?g_szCurrentReservedBytes_0099f838@@3QBDB
+0x0099f850 ?g_szCurrentOverheadBytes_0099f850@@3QBDB
+0x0099f868 ?g_szCurrentUncommitedBytes_0099f868@@3QBDB
+0x02c62f0c ?g_uHeapCurrentAllocatedBytes_02c62f0c@@3KA
+0x02c62f10 ?g_uHeapCurrentReservedBytes_02c62f10@@3KA
+0x02c62f14 ?g_uHeapCurrentOverheadBytes_02c62f14@@3KA
+0x02c62f18 ?g_uHeapCurrentUncommittedBytes_02c62f18@@3KA
+0x02c62f1c ?g_uHeapNumRegions_02c62f1c@@3KA

@@ -1,0 +1,2 @@
+0x00465d30 ?SaveAndDisable@AccessibilityShortcuts_00465d30@@QAEXXZ
+0x009398e4 __imp__SystemParametersInfoA@16

@@ -1,0 +1,5 @@
+0x0057c6c0 ?GetScreenCorners_0057c6c0@@YGXPAUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z
+0x0080e766 _D3DXMatrixInverse@12
+0x0080e7ba _D3DXVec3TransformCoord@12
+0x00a1bc50 __real@3f800000
+0x00a1bd28 __real@bf800000

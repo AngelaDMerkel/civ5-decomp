@@ -1,0 +1,5 @@
+0x00617c10 ?GetFade@ZoomFade_00617c10@@QAEMMM@Z
+0x00a1bc68 ?g_minPositive_00a0b4ec@@3MA
+0x00a1bc50 __real@3f800000
+0x00a1bd84 __real@3ecccccd
+0x00a1bd70 __real@3f333333

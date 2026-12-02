@@ -1,0 +1,3 @@
+0x00823540 ?ResolvePair_00823540@@YGXPAUID3D11DeviceContext@@PBUResolveDesc_00823540@@@Z
+0x04001cf8 ?g_akResourceSlots_008233a0@@3PAUResourceSlot_008233a0@@A
+0x02e96d74 ?g_pBackBufferView_02e96d74@@3PAUID3D11View@@A

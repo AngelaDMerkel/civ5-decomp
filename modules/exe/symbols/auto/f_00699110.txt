@@ -1,0 +1,2 @@
+0x00699110 ?FilterMessage@InputControl_00699110@@QAE_NIH@Z
+0x02c5941c ?g_pState_0055bbf0@@3PAUGlobalState_0055bbf0@@A

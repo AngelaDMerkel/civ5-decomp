@@ -1,0 +1,2 @@
+0x008233e0 ?UpdateSubresourceWorkaround_008233e0@@YAJPAUID3D11Device@@PAUID3D11DeviceContext@@PAUID3D11Resource@@IPBUD3D11_BOX@@PBXIIIPA_N@Z
+0x00b30f34 ?g_bUpdateSubresourceWorkaround_00b30f34@@3_NA

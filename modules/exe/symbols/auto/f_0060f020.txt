@@ -1,0 +1,1 @@
+0x0060f020 ?IsFaceClosed@MeshTopology_0060f020@@QAE_NI@Z

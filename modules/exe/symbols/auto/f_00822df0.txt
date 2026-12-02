@@ -1,0 +1,3 @@
+0x00822df0 ?CreateSimpleBlendState_00822df0@@YGPAUID3D11BlendState@@_NHHHHHHE@Z
+0x02ea143c ?g_pDevice_02ea143c@@3PAUID3D11Device@@A
+0x00889ce2 _memset

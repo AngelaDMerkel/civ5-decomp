@@ -1,0 +1,4 @@
+0x004c0660 ??0DirectionalLight_004c0660@@QAE@ABUD3DXVECTOR3@@0ABUD3DXMATRIX@@D_N@Z
+0x0080e74e _D3DXVec3TransformNormal@12
+0x0080e748 _D3DXVec3Normalize@8
+0x00889ce2 _memset

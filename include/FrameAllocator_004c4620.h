@@ -152,6 +152,53 @@ struct FrameCommandF_004c4620
 };
 
 // src: GUESS (confidence: low)
+struct FrameIndexPair_004c4620
+{
+    FrameIndexPair_004c4620() : m_iFirst(-1), m_iSecond(-1) {}
+
+    int m_iFirst;
+    int m_iSecond;
+};
+
+// src: GUESS (confidence: low)
+struct FrameScaleFlag_004c4620
+{
+    FrameScaleFlag_004c4620() : m_fScale(0.0f), m_bVisible(true) {}
+
+    float m_fScale;
+    bool m_bVisible;
+};
+
+// src: GUESS (confidence: low)
+struct FrameCommandH_004c4620
+{
+    FrameCommandH_004c4620()
+        : m_fA(0.0f), m_fB(0.0f), m_fC(0.0f), m_fD(0.0f), m_fE(0.0f), m_fF(0.0f),
+          m_fG(0.0f), m_fH(0.0f), m_fI(0.0f), m_fJ(0.0f), m_fK(0.0f), m_fL(0.0f),
+          m_iCount(1), m_bEnabled(true)
+    {
+    }
+
+    char m_aRaw[0x58];
+    FrameScaleFlag_004c4620 m_kScale;  // +0x58
+    FrameIndexPair_004c4620 m_kRange;  // +0x60
+    float m_fA;         // +0x68
+    float m_fB;
+    float m_fC;
+    float m_fD;
+    float m_fE;
+    float m_fF;
+    float m_fG;
+    float m_fH;
+    float m_fI;
+    float m_fJ;
+    float m_fK;
+    float m_fL;         // +0x94
+    int m_iCount;       // +0x98
+    bool m_bEnabled;    // +0x9c
+};
+
+// src: GUESS (confidence: low)
 struct FrameRecord314_004c4620
 {
     int m_aData[0xc5];
@@ -175,6 +222,8 @@ public:
     FrameCommandG_004c4620* AllocCommandG();
     // src: GUESS (confidence: low) [0x004c45c0]
     FrameCommandF_004c4620* AllocCommandF();
+    // src: GUESS (confidence: low) [0x004c4500]
+    FrameCommandH_004c4620* AllocCommandH();
     // src: GUESS (confidence: low) [0x00666270]
     FrameRecord314_004c4620* AllocRecord314();
     // src: GUESS (confidence: low) [0x004c1b00]

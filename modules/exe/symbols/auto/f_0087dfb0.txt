@@ -1,0 +1,2 @@
+0x0087dfb0 ??0TexTransform_0087dfb0@@QAE@XZ
+0x00a1bc50 __real@3f800000
