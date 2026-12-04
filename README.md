@@ -488,6 +488,8 @@ What the trial found and fixed:
 3. **Scale:** add the function queue, the AI agent loop and progress tracking (plus the site).
 4. **More binaries:** the database and localization DLLs as modules beside the exe, with their
    bundled SQLite and ICU out of scope (2026-11-17).
+5. **The Mac build:** the macOS binary as a module, `modules/mac/`
+   (see its [README](modules/mac/README.md)).
 
 ## Layout
 
@@ -504,6 +506,7 @@ modules/exe/       CivilizationV_DX11.exe (the DLLs get modules/db/ and modules/
   names/           readable names from other sources (SDK vtables)
   progress/        status.csv: per-function match status (committed)
   boundary_overrides.txt, scope_overrides.txt   manual boundary and scope fixes
+modules/mac/       the macOS build (see its README.md)
 include/           reconstructed class declarations ("blueprints"), shared by all modules
 tools/c5d.py       CLI: `setup`, `analyze`, `dump`, `match`, `build`, ... (`--help`)
 tools/config.py    config.json + config.local.json loading, module paths
