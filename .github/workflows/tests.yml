@@ -11,6 +11,17 @@ permissions:
   contents: read
 
 jobs:
+  mac-functions:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest -r requirements-mac.txt
+      - run: python -m pytest -q tests/test_mac_setup.py tests/test_mac_leaves.py
+
   server-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10

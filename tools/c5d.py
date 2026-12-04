@@ -601,7 +601,50 @@ def fingerprint_mode(args):
     return getattr(args, "fingerprints", False) or not GAME_EXE.is_file()
 
 
+def mac_leaves_from_game():
+    import mac_leaves
+    return mac_leaves.read_leaves(GAME_EXE, CFG["modules"]["mac"]["sha256"], M.scope_overrides)
+
+
+def match_mac(args):
+    import mac_leaves
+    if args.fingerprints or args.around or args.around_from or args.flag or args.all_files or args.only:
+        sys.exit("Mac matching supports source paths, --addr, --status-out and -v.")
+    leaves = mac_leaves_from_game()
+    symbols = load_symbols()
+    if args.sources and args.addr:
+        sys.exit("Select Mac functions by source paths or by address.")
+    if args.addr:
+        sources = [M.src / "auto" / f"f_{a:x}.cpp" for a in dict.fromkeys(args.addr)]
+    else:
+        sources = [Path(s).resolve() for s in args.sources] if args.sources else default_sources()
+    if not sources:
+        sys.exit("No Mac function sources to match.")
+    results = {}
+    for source in sources:
+        address = _addr_of(source)
+        leaf = leaves.get(address)
+        if leaf is None or symbols.get(leaf.symbol) != address:
+            sys.exit(f"{source.name}: expected a queued Mac address and its exported symbol in the symbol map")
+        try:
+            actual = mac_leaves.compiled_body(source, leaf.symbol, M.root / "include")
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            sys.exit(f"{source.name}: {exc}")
+        status = "MATCH" if leaf.code == actual else "DIFF"
+        print(f"{status} {leaf.symbol} @0x{address:x} ({len(leaf.code)} bytes)")
+        if args.verbose and status == "DIFF":
+            print(f"  original {leaf.code.hex(' ')}\n  compiled {actual.hex(' ')}")
+        results[address] = (leaf.symbol, status, len(leaf.code), M.rel(source))
+    if not args.addr and not args.sources:
+        record_status(results)
+    if args.status_out:
+        record_status(results, Path(args.status_out))
+    return int(any(r[1] != "MATCH" for r in results.values()))
+
+
 def cmd_match(args):
+    if M.format == "macho":
+        return match_mac(args)
     from binfmt import CoffObject, PEImage
     load_func_sizes()
     syms = load_symbols()
@@ -719,7 +762,7 @@ def cmd_match(args):
     return 0 if totals["DIFF"] == 0 and totals["ERROR"] == 0 else 1
 
 
-STATUS_CSV = M.status_csv
+STATUS_CSV = BUILD / "status.csv" if M.format == "macho" else M.status_csv
 
 
 def load_status():
@@ -786,6 +829,15 @@ def cmd_fingerprint(_args):
 
 
 def cmd_queue(args):
+    if M.format == "macho":
+        import mac_leaves
+        rows = mac_leaves.queue_rows(mac_leaves_from_game())
+        path = BUILD / "queue.csv"
+        mac_leaves.write_queue(rows, path)
+        print(f"{len(rows)} exported game methods in the Mac leaf queue ({M.rel(path)})")
+        for row in rows[:args.top]:
+            print(f"  {row['entry']} {row['size']:>3}B {row['name']}")
+        return 0
     import workqueue
     from binfmt import PEImage
     if not (BUILD / "scope.csv").exists():
@@ -809,6 +861,14 @@ def cmd_queue(args):
 def task_context():
     import csv
     import types
+    if M.format == "macho":
+        import mac_leaves
+        leaves = mac_leaves_from_game()
+        rows = mac_leaves.queue_rows(leaves)
+        BUILD.mkdir(parents=True, exist_ok=True)
+        return types.SimpleNamespace(root=ROOT, build=BUILD, leaves=leaves, rows=rows,
+                                     by_addr={int(r["entry"], 16): r for r in rows},
+                                     names={}, symbols_by_addr={}, imports={})
     from binfmt import PEImage
     qcsv = BUILD / "queue.csv"
     if not qcsv.exists():
@@ -862,6 +922,8 @@ def pick_tasks(ctx, n, tries, min_size=5, max_size=None):
 
 
 def prefetch_dumps(addrs):
+    if M.format == "macho":
+        return  # Mac bundles disassemble the verified executable directly.
     missing = [f"0x{a:08x}" for a in addrs if not list((BUILD / "dump").glob(f"{a:08x}_*.txt"))]
     if missing:
         print(f"dumping {len(missing)} function(s) with Ghidra...", flush=True)
@@ -1231,9 +1293,6 @@ def cmd_remote(args):
             remote_claim(r, body)
         return 0
     if args.action == "report":
-        if M.format == "macho":
-            sys.exit("Reporting a Mac match requires a local Mach-O matcher. "
-                     "Use `remote status` to view reservations or `remote release <addr>` to release one.")
         if args.claimed:
             if args.addr:
                 sys.exit("give addresses or --claimed, not both")
@@ -1454,6 +1513,8 @@ def require_setup(cmd, args=None):
     if cmd not in NEEDS_SETUP:
         return
     if M.format == "macho":
+        if cmd in ("match", "queue", "task"):
+            return
         sys.exit(f"`{cmd}` does not yet support the Mac executable. "
                  "Use `c5d --module mac setup` to verify it.")
     if cmd == "match" and fingerprint_mode(args):

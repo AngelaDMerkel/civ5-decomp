@@ -138,6 +138,9 @@ def class_section(ctx, addr, queue_by_addr):
 def write_bundle(ctx, row, queue_by_addr, names, symbols_by_addr, imports, last_diff=None,
                  worker="w1"):
     addr, size = int(row["entry"], 16), int(row["size"])
+    if hasattr(ctx, "leaves"):
+        import mac_leaves
+        return mac_leaves.write_bundle(ctx.leaves[addr], config.module("mac"), worker)
     d = ctx.build / "tasks" / f"{addr:08x}"
     d.mkdir(parents=True, exist_ok=True)
     m = config.module()
