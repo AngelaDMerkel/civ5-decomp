@@ -58,8 +58,8 @@ python tools/c5d.py --module mac queue
 ```
 
 The command checks the executable's SHA-256 and writes `build/mac/queue.csv` for
-the server importer. The initial queue covers exported methods on the game's map
-and mod-data classes. An entry must have an unambiguous export, a Mach-O function
+the server importer. Reviewed exports include the map and mod-data classes,
+`FAutoArchive` and `CvAssertDlg`. An entry must have an unambiguous export, a Mach-O function
 start and a straight-line body ending in a return. Calls, jumps, address-dependent
 memory references and excluded library ranges are skipped. The entry size includes
 the return and excludes trailing alignment NOPs.

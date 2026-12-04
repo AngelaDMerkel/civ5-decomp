@@ -1,4 +1,4 @@
-"""Queue and verify exported, straight-line x86-64 methods in the Mac game."""
+"""Queue and verify exported, straight-line x86-64 functions in the Mac game."""
 import csv
 import hashlib
 import re
@@ -15,12 +15,11 @@ except ImportError as exc:
 
 import scope
 
-# Positive scope for the first queue. These Itanium names identify methods of
-# the game's map and mod-data classes, including const methods. Unknown owners
-# stay out of the queue until reviewed.
+# These owners and free functions have been identified in the game and its SDK.
 GAME_CLASSES = ("CvWorldBuilderMap", "CvWorldBuilderMapModData", "CvWorldBuilderMapTypeDesc",
-                "CvWorldBuilderMapTypeGroup", "ModType", "ModDataEntry")
+                "CvWorldBuilderMapTypeGroup", "ModType", "ModDataEntry", "FAutoArchive")
 GAME_METHOD = re.compile(r"^__ZNK?(?:" + "|".join(f"{len(c)}{c}" for c in GAME_CLASSES) + r")\d")
+GAME_FUNCTIONS = {"__Z11CvAssertDlgPKcS0_jRbS0_"}
 
 
 @dataclass(frozen=True)
@@ -97,7 +96,9 @@ def read_leaves(path, sha256, overrides_path):
     content = text.content
     for address, limit in zip(starts, starts[1:] + [stop]):
         symbol = symbols.get(address, "")
-        if not GAME_METHOD.match(symbol) or any(address < hi and lo < limit for lo, hi in excluded):
+        if not GAME_METHOD.match(symbol) and symbol not in GAME_FUNCTIONS:
+            continue
+        if any(address < hi and lo < limit for lo, hi in excluded):
             continue
         code = leaf_body(md, bytes(content[address - start:limit - start]), address)
         if code:

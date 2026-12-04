@@ -834,7 +834,7 @@ def cmd_queue(args):
         rows = mac_leaves.queue_rows(mac_leaves_from_game())
         path = BUILD / "queue.csv"
         mac_leaves.write_queue(rows, path)
-        print(f"{len(rows)} exported game methods in the Mac leaf queue ({M.rel(path)})")
+        print(f"{len(rows)} exported game functions in the Mac leaf queue ({M.rel(path)})")
         for row in rows[:args.top]:
             print(f"  {row['entry']} {row['size']:>3}B {row['name']}")
         return 0
