@@ -1,3 +1,0 @@
-# Function boundary fixes: <entry> <end-exclusive> [new]  # why
-#
-# Same format and rules as modules/exe/boundary_overrides.txt (see the header there).
