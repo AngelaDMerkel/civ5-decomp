@@ -1,0 +1,43 @@
+# Is this pull request safe to merge without a maintainer reading it? Passes only when it adds
+# new match files (src/auto + symbols/auto) and nothing else; see .github/ci/automerge_guard.sh.
+# Whether those files actually MATCH is the verify workflow's job; this one checks that the PR
+# can't change what verify runs (tools/, config.json, .github/, headers) or how.
+#
+# pull_request_target, so the workflow and the guard script come from main, not from the PR:
+# a PR can't edit its way past the check. That's safe only because nothing from the PR is
+# run: its commits are fetched and read as data with git. Keep it that way: never check out
+# the PR's code here, run its scripts or give this job write permissions.
+name: automerge-guard
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: automerge-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  eligible:
+    name: auto-merge eligible
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # the base branch (main), with full history for the merge base
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the pull request's commits (not checked out)
+        run: git fetch --no-tags origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
+
+      - name: Check the changed files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/ci/automerge_guard.sh "$BASE_SHA" "$HEAD_SHA"
