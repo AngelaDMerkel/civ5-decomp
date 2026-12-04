@@ -86,7 +86,7 @@ def cmd_env(_args):
 
 
 def run_headless(cmd, **kwargs):
-    """Run Ghidra's analyzeHeadless.bat. Python's default way of starting a .bat
+    r"""Run Ghidra's analyzeHeadless.bat. Python's default way of starting a .bat
     mangles the quoting of any argument with parentheses, and the script's argument
     loop then fails on it ("\Steam\steamapps\common\Sid was unexpected at this
     time" for a game under C:\Program Files (x86)). So build cmd's command line
@@ -1440,6 +1440,9 @@ def require_setup(cmd, args=None):
             args.fingerprints = True        # its exe isn't on anyone's disk any more
     if cmd not in NEEDS_SETUP:
         return
+    if M.format == "macho":
+        sys.exit(f"`{cmd}` does not yet support the Mac executable. "
+                 "Use `c5d --module mac setup` to verify it.")
     if cmd == "match" and fingerprint_mode(args):
         if not CFG.get("msvc_bin"):
             sys.exit("msvc_bin not set: run `python tools/c5d.py setup` (or set it in config.local.json)")
@@ -1465,8 +1468,9 @@ def main():
                    help="a legacy build of the module, e.g. 2014 for the exe: view-only, only "
                         "`match` (fingerprint mode) and `status` work on it")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("setup", help="find and check the game, Ghidra and VC++ 2008; write config.local.json")
-    s.add_argument("--game", help="folder containing CivilizationV_DX11.exe (default: search Steam libraries)")
+    s = sub.add_parser("setup", help="verify the Mac game on macOS or set up the Windows toolchain")
+    s.add_argument("--game", help="install folder containing the game executable or Civilization V.app "
+                                  "(default: search Steam libraries)")
     s.add_argument("--ghidra", help="Ghidra install folder (default: search common places)")
     s.add_argument("--msvc", help="folder containing the VC++ 2008 cl.exe (default: search common places)")
     s.add_argument("--vc8", help="optional: folder containing the VS2005 SP1 cl.exe (14.00.50727.762), "

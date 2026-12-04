@@ -45,6 +45,8 @@ def load(module_id=None):
     cfg["target_build_hash"] = m.get("build_hash", "")
     cfg["target_build"] = m.get("build", "")
     cfg["target_legacy_build"] = build
+    if mid == "mac":
+        cfg["game_dir"] = cfg.get("mac_game_dir")
     return cfg
 
 

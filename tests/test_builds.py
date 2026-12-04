@@ -68,7 +68,8 @@ def test_to_legacy(tmp_path):
 
 def test_legacy_build_is_view_only(monkeypatch):
     import c5d
-    monkeypatch.setattr(c5d, "M", type("M", (), {"legacy": "2014", "build_label": "x"})())
+    monkeypatch.setenv("C5D_BUILD", "2014")
+    monkeypatch.setattr(c5d, "M", config.module("exe"))
     with pytest.raises(SystemExit):
         c5d.require_setup("task")
 
