@@ -4,6 +4,8 @@
 *.pdb
 *.dmp
 *.mdmp
+*.dylib
+*.app/
 *.gpr
 *.rep/
 game/
@@ -15,6 +17,7 @@ build_*.txt
 *.obj
 *.lib
 *.ilk
+*.o
 
 # Python
 __pycache__/

@@ -1,0 +1,5 @@
+# Manual scope overrides: <start> <end-exclusive> <category>
+# Categories other than "game" are out of scope (see modules/exe/scope_overrides.txt).
+#
+# Mark each statically linked library block here (as the Windows binaries carry SQLite,
+# ICU and OpenSSL), with a comment saying what it is and how its bounds were found.

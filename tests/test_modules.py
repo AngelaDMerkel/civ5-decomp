@@ -49,7 +49,8 @@ def test_module_paths_and_selection(monkeypatch):
     monkeypatch.setenv("C5D_MODULE", "nope")
     with pytest.raises(SystemExit):
         config.module()
-    assert [m.id for m in config.all_modules()] == ["exe", "db", "loc"]
+    assert [m.id for m in config.all_modules()] == ["exe", "db", "loc", "mac"]
+    assert [m.format for m in config.all_modules()] == ["pe", "pe", "pe", "macho"]
 
 
 def test_module_entry_beats_leftover_local_keys(monkeypatch):

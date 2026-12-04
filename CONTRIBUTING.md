@@ -102,6 +102,9 @@ python tools/c5d.py match --addr db:0x10007f50 -v # the module comes from the ad
 Both DLLs load at `0x10000000`, so the same address can be a different function in each:
 always say which module you mean. Task bundles for a DLL already write their commands that way.
 
+A fourth module, `mac`, covers the macOS build in `modules/mac/`. Its
+[README](modules/mac/README.md) explains how it differs from the Windows modules.
+
 ## 3. Sign in and claim work
 
 1. Sign in with GitHub on the project site's **Account** page, accept the terms, and create an API token.

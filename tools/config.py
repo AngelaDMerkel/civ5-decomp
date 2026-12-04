@@ -101,6 +101,7 @@ class Module:
     def __init__(self, mid, spec, build=None):
         self.id = mid
         self.file = spec["file"]
+        self.format = spec.get("format", "pe")      # "pe" (Windows) or "macho" (the Mac build)
         self.build_id = spec.get("build_id", "")
         self.legacy_builds = list(spec.get("legacy", {}))
         self.root = MODULES_DIR / mid
