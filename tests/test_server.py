@@ -828,6 +828,50 @@ def test_module_validation(srv):
     assert req(base, "POST", "/api/claim", {"addr": "db:0x10009990"}, token=tok)[0] == 404
 
 
+def test_mac_queue_and_cli_reservations(srv, tmp_path, monkeypatch):
+    import argparse
+    import manage
+    import shutil
+    import subprocess
+
+    base, db = srv
+    switch(db, tmp_path, monkeypatch)
+    alice, boss = make_user(db, "alice"), make_user(db, "boss")
+    queue = tmp_path / "mac.csv"
+    args = argparse.Namespace(module="mac", queue=str(queue), status=tmp_path / "status.csv")
+    address = "0x100002300"
+    header = "entry,size,name,conv,depth,cluster,pending_callees\n"
+    row = f"{address},16,TestFunction,sysv,0,{address},0\n"
+    queue.write_text(header + row + "0x401000,4,WrongBinary,sysv,0,0x401000,0\n")
+    with pytest.raises(SystemExit, match="outside __TEXT,__text"):
+        manage.cmd_import(db, args)
+    assert not db.one("SELECT 1 FROM functions WHERE module='mac'")
+    queue.write_text(header + row)
+    manage.cmd_import(db, args)
+
+    # Run the actual CLI against this server with its own local config and no game.
+    shutil.copytree(ROOT / "tools", tmp_path / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copyfile(ROOT / "config.json", tmp_path / "config.json")
+    (tmp_path / "config.local.json").write_text(json.dumps({"server": base, "token": alice}))
+    cli = [sys.executable, "-S", str(tmp_path / "tools" / "c5d.py"), "--module", "mac", "remote"]
+    def run(*argv):
+        return subprocess.run([*cli, *argv], capture_output=True, text=True, check=True).stdout
+
+    assert address in run("claim", "--n", "1")
+    manage.cmd_import(db, args)
+    assert f"mac: {address}" in run("status")
+    assert req(base, "POST", "/api/claim", {"addr": f"mac:{address}"}, token=boss)[0] == 409
+    assert "released" in run("release", address)
+    assert "claims: 0" in run("status")
+    assert address in run("claim", address)
+
+    assert req(base, "POST", "/api/report", {"addr": f"mac:{address}", "status": "MATCH"}, token=alice)[0] == 200
+    assert req(base, "POST", "/api/admin/verify", {"statuses": {f"mac:{address}": "MATCH"}}, token=boss)[0] == 200
+    stats = req(base, "GET", "/api/stats")[1]
+    assert stats["modules"]["mac"]["matched_bytes"] == 16
+    assert "mac" not in stats["views"]["2014"]["modules"]
+
+
 def test_admin_verify_across_modules(srv):
     base, db = srv
     add_dll(db, "db")

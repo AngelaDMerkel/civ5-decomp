@@ -990,10 +990,8 @@ def cmd_agent(args):
     return 0
 
 
-def remote_claim(r, body, ctx=None):
-    """Claim from the server, mirror the claims locally and write a bundle for each.
-    -> [(queue row, worker, bundle path)]."""
-    import tasks
+def reserve_remote(r, body):
+    """Reserve functions in this module, returning any incompatible leases."""
     got = r.call("POST", "/api/claim", body)["claims"]
     # A claim names its module; one without a name is the exe (a server from before the
     # modules ignores `module` and hands out exe functions). Claims for another module than
@@ -1013,6 +1011,15 @@ def remote_claim(r, body, ctx=None):
                  "(see `c5d remote status`)")
     if not got:
         print("nothing available to claim with those filters")
+    return got
+
+
+def remote_claim(r, body, ctx=None):
+    """Claim from the server, mirror the claims locally and write a bundle for each.
+    -> [(queue row, worker, bundle path)]."""
+    import tasks
+    got = reserve_remote(r, body)
+    if not got:
         return []
     ctx = ctx or task_context()
     prefetch_dumps([int(c["addr"], 16) for c in got])
@@ -1189,7 +1196,6 @@ def cmd_status(_args):
 
 def cmd_remote(args):
     """Talk to the coordination server: login, claim, report, release, status."""
-    import tasks
     import remote
     if args.action == "login":
         if not (args.server and args.token):
@@ -1218,9 +1224,16 @@ def cmd_remote(args):
             if len(args.addr) > 1:
                 sys.exit("claim takes at most one address")
             body["addr"] = f"0x{addr_arg(args.addr[0]):08x}"
-        remote_claim(r, body)
+        if M.format == "macho":
+            for c in reserve_remote(r, body):
+                print(f"{M.id}:{c['addr']} reserved for {c['worker']}")
+        else:
+            remote_claim(r, body)
         return 0
     if args.action == "report":
+        if M.format == "macho":
+            sys.exit("Reporting a Mac match requires a local Mach-O matcher. "
+                     "Use `remote status` to view reservations or `remote release <addr>` to release one.")
         if args.claimed:
             if args.addr:
                 sys.exit("give addresses or --claimed, not both")

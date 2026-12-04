@@ -27,6 +27,8 @@ MODULES = {
     "exe": ("CivilizationV_DX11.exe", 0x00400000, 0x10000000),
     "db": ("CvGameDatabaseWin32Final Release.dll", 0x10000000, 0x20000000),
     "loc": ("CvLocalizationWin32Final Release.dll", 0x10000000, 0x20000000),
+    # __TEXT,__text of the x86-64 Steam executable pinned in config.json (unslid).
+    "mac": ("Civilization V.app/Contents/MacOS/Civilization V", 0x100002200, 0x100B7FA04),
     "exe-2014": ("CivilizationV_DX11.exe", 0x00400000, 0x10000000),
 }
 DEFAULT_MODULE = "exe"
@@ -277,10 +279,11 @@ class DB:
         The current build's view is the exe and the DLLs; a legacy build with rows on the
         server gets a view with its legacy module in the exe's place."""
         cur = self.exe_build()
-        extra = sorted({r["module"] for r in self.q("SELECT DISTINCT module FROM functions")}
-                       - set(MODULES))
-        base = [m for m in MODULES if m not in LEGACY] + extra
-        out = {cur: base}
+        imported = {r["module"] for r in self.q("SELECT DISTINCT module FROM functions")}
+        base = [m for m in MODULES if m not in LEGACY and m != "mac"] + sorted(imported - MODULES.keys())
+        # A Mac queue joins the current project totals when imported. Historical
+        # Windows views keep their original set of binaries.
+        out = {cur: base + (["mac"] if "mac" in imported else [])}
         for lm, (of, build) in LEGACY.items():
             if build != cur and self.one("SELECT 1 FROM functions WHERE module=? LIMIT 1", (lm,)):
                 out[build] = [lm if m == of else m for m in base]
