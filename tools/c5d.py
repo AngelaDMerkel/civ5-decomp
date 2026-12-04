@@ -86,7 +86,7 @@ def cmd_env(_args):
 
 
 def run_headless(cmd, **kwargs):
-    """Run Ghidra's analyzeHeadless.bat. Python's default way of starting a .bat
+    r"""Run Ghidra's analyzeHeadless.bat. Python's default way of starting a .bat
     mangles the quoting of any argument with parentheses, and the script's argument
     loop then fails on it ("\Steam\steamapps\common\Sid was unexpected at this
     time" for a game under C:\Program Files (x86)). So build cmd's command line
@@ -990,10 +990,8 @@ def cmd_agent(args):
     return 0
 
 
-def remote_claim(r, body, ctx=None):
-    """Claim from the server, mirror the claims locally and write a bundle for each.
-    -> [(queue row, worker, bundle path)]."""
-    import tasks
+def reserve_remote(r, body):
+    """Reserve functions in this module, returning any incompatible leases."""
     got = r.call("POST", "/api/claim", body)["claims"]
     # A claim names its module; one without a name is the exe (a server from before the
     # modules ignores `module` and hands out exe functions). Claims for another module than
@@ -1013,6 +1011,15 @@ def remote_claim(r, body, ctx=None):
                  "(see `c5d remote status`)")
     if not got:
         print("nothing available to claim with those filters")
+    return got
+
+
+def remote_claim(r, body, ctx=None):
+    """Claim from the server, mirror the claims locally and write a bundle for each.
+    -> [(queue row, worker, bundle path)]."""
+    import tasks
+    got = reserve_remote(r, body)
+    if not got:
         return []
     ctx = ctx or task_context()
     prefetch_dumps([int(c["addr"], 16) for c in got])
@@ -1189,7 +1196,6 @@ def cmd_status(_args):
 
 def cmd_remote(args):
     """Talk to the coordination server: login, claim, report, release, status."""
-    import tasks
     import remote
     if args.action == "login":
         if not (args.server and args.token):
@@ -1218,9 +1224,16 @@ def cmd_remote(args):
             if len(args.addr) > 1:
                 sys.exit("claim takes at most one address")
             body["addr"] = f"0x{addr_arg(args.addr[0]):08x}"
-        remote_claim(r, body)
+        if M.format == "macho":
+            for c in reserve_remote(r, body):
+                print(f"{M.id}:{c['addr']} reserved for {c['worker']}")
+        else:
+            remote_claim(r, body)
         return 0
     if args.action == "report":
+        if M.format == "macho":
+            sys.exit("Reporting a Mac match requires a local Mach-O matcher. "
+                     "Use `remote status` to view reservations or `remote release <addr>` to release one.")
         if args.claimed:
             if args.addr:
                 sys.exit("give addresses or --claimed, not both")
@@ -1440,6 +1453,9 @@ def require_setup(cmd, args=None):
             args.fingerprints = True        # its exe isn't on anyone's disk any more
     if cmd not in NEEDS_SETUP:
         return
+    if M.format == "macho":
+        sys.exit(f"`{cmd}` does not yet support the Mac executable. "
+                 "Use `c5d --module mac setup` to verify it.")
     if cmd == "match" and fingerprint_mode(args):
         if not CFG.get("msvc_bin"):
             sys.exit("msvc_bin not set: run `python tools/c5d.py setup` (or set it in config.local.json)")
@@ -1465,8 +1481,9 @@ def main():
                    help="a legacy build of the module, e.g. 2014 for the exe: view-only, only "
                         "`match` (fingerprint mode) and `status` work on it")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("setup", help="find and check the game, Ghidra and VC++ 2008; write config.local.json")
-    s.add_argument("--game", help="folder containing CivilizationV_DX11.exe (default: search Steam libraries)")
+    s = sub.add_parser("setup", help="verify the Mac game on macOS or set up the Windows toolchain")
+    s.add_argument("--game", help="install folder containing the game executable or Civilization V.app "
+                                  "(default: search Steam libraries)")
     s.add_argument("--ghidra", help="Ghidra install folder (default: search common places)")
     s.add_argument("--msvc", help="folder containing the VC++ 2008 cl.exe (default: search common places)")
     s.add_argument("--vc8", help="optional: folder containing the VS2005 SP1 cl.exe (14.00.50727.762), "

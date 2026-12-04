@@ -21,10 +21,14 @@
   <p>Each function in the game's engine is a small puzzle: write C++ that the original
   compiler (Visual C++ 2008 SP1, whole-program optimisation) turns into exactly the same
   bytes. You can solve them by hand, with an AI agent, or both.</p>
-  <p>Three binaries are covered, each a <em>module</em>: the engine (<code>exe</code>), the game
+  <p>Windows function matching covers three binaries: the engine (<code>exe</code>), the game
   database DLL (<code>db</code>) and the localization DLL (<code>loc</code>). Commands work on the
   exe unless you add <code>--module db</code> or <code>loc</code>, or write an address with its
   module in front, like <code>db:0x10007f50</code>.</p>
+  <p>The macOS Steam port has its own <code>mac</code> module. Its queue appears on the
+  dashboard after the first import. See the
+  <a href="https://github.com/JahsiasWhite/civ5-decomp/blob/main/modules/mac/README.md">Mac contributor guide</a>
+  for install verification and reservations.</p>
   <p>The target is the exe Steam ships today, the November 2026 rebuild, and its addresses are
   the ones every command and file uses. Matches made against the older 2014 exe were carried
   over with their credit. The 2014 build is still verified and you can switch the report to it

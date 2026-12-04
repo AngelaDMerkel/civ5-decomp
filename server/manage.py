@@ -105,6 +105,12 @@ def read_library_scope(path):
 def cmd_import(db, args):
     module = getattr(args, "module", "exe")
     rows = read_queue(args.queue)
+    if module == "mac":
+        _, lo, hi = MODULES[module]
+        for row in rows:
+            addr, size = row["addr"], row["size"]
+            if size <= 0 or not (lo <= addr and addr + size <= hi):
+                raise SystemExit(f"Mac queue entry {addr:#x} (size {size}) falls outside __TEXT,__text")
     scope = getattr(args, "scope", None) or str(Path(args.queue).with_name("scope.csv"))
     libs = read_library_scope(scope)
     if getattr(args, "dry_run", False):

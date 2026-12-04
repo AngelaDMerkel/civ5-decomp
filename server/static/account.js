@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const hex = (a) => "0x" + Number(a).toString(16).padStart(8, "0");
 // each module's binary, shown when hovering its label
 const MOD_FILES = { exe: "CivilizationV_DX11.exe", db: "CvGameDatabaseWin32Final Release.dll",
-                    loc: "CvLocalizationWin32Final Release.dll" };
+                    loc: "CvLocalizationWin32Final Release.dll", mac: "Civilization V.app/Contents/MacOS/Civilization V" };
 
 function post(path, body) {
   return fetch(path, {

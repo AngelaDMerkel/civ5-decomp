@@ -17,7 +17,7 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* categorical colours for models (same order everywhere) */
-  --mod-exe: #d1a94f; --mod-db: #8ea6e0; --mod-loc: #c77b8f;   /* one colour per binary */
+  --mod-exe: #d1a94f; --mod-db: #8ea6e0; --mod-loc: #c77b8f; --mod-mac: #77bca5;
   --m0: #d1a94f; --m1: #5db3a5; --m2: #c77b8f; --m3: #8ea6e0; --m4: #a7c46a; --m5: #d98b52; --m6: #b49be0; --m7: #7d8a96;
   color-scheme: dark;
 }
@@ -26,7 +26,7 @@
     --bg: #efe7d4; --bg-2: #e9dfc8; --panel: #f7f1e3; --panel-2: #f2e9d4; --ink: #1f2a3a; --muted: #5d5a4c;
     --faint: #8b8574; --rule: #cdbf9e; --brass: #9b7420; --brass-2: #7d5c12; --sea: #2d7f73; --bad: #b0472e;
     --grid: rgba(155, 116, 32, .08);
-    --mod-exe: #9b7420; --mod-db: #3d5fae; --mod-loc: #a3485f;
+    --mod-exe: #9b7420; --mod-db: #3d5fae; --mod-loc: #a3485f; --mod-mac: #29705d;
     --m0: #9b7420; --m1: #2d7f73; --m2: #a3485f; --m3: #3d5fae; --m4: #5f7f1f; --m5: #b0602a; --m6: #6f53a8; --m7: #5b6670;
     color-scheme: light;
   }
@@ -102,6 +102,7 @@ nav.pages { margin-left: auto; }
   color: var(--mod); border: 1px solid color-mix(in srgb, var(--mod) 55%, transparent);
   background: color-mix(in srgb, var(--mod) 14%, transparent); }
 .mod-exe { --mod: var(--mod-exe); } .mod-db { --mod: var(--mod-db); } .mod-loc { --mod: var(--mod-loc); }
+.mod-mac { --mod: var(--mod-mac); }
 .fn { font-family: var(--mono); white-space: nowrap; }
 
 /* ---------- sections ---------- */

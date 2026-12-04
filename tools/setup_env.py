@@ -1,6 +1,7 @@
 """`c5d setup`: find and check everything a contributor needs, then write config.local.json.
 
-Checks, in order:
+Mac setup verifies the Steam app's executable against the recorded SHA-256.
+Windows setup checks, in order:
   1. Python packages (requirements.txt)
   2. The game: found through Steam's library folders, and the exe must be the exact
      build this project targets (build hash in config.json)
@@ -125,7 +126,10 @@ def steam_libraries():
                 pass
     except ImportError:
         pass
-    roots += [Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam"]
+    if sys.platform == "darwin":
+        roots.append(HOME / "Library" / "Application Support" / "Steam")
+    else:
+        roots.append(Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam")
     libs = []
     for r in roots:
         vdf = r / "steamapps" / "libraryfolders.vdf"
@@ -238,10 +242,12 @@ def find_winsdk(msvc_bin):
 
 # ---------------------------------------------------------------- steps
 
-def step_python(rep, install):
+def step_python(rep, install, *, needs_capstone=True):
     print("Python")
     rep.ok("python", sys.version.split()[0]) if sys.version_info >= (3, 10) else \
         rep.bad("python", sys.version.split()[0], "install Python 3.10 or newer")
+    if not needs_capstone:
+        return
     try:
         import capstone  # noqa: F401
         rep.ok("capstone", capstone.__version__)
@@ -255,16 +261,53 @@ def step_python(rep, install):
         rep.bad("capstone", "not installed", f"{sys.executable} -m pip install -r requirements.txt")
 
 
+def game_folders(cfg, arg):
+    if arg:
+        yield Path(arg).expanduser()
+        return
+    saved = Path(cfg["game_dir"]) if cfg.get("game_dir") else None
+    if saved:
+        yield saved
+    yield from (folder for folder in find_games(cfg["target_exe"]) if folder != saved)
+
+
+def setup_mac(rep, cfg, arg):
+    spec = cfg["modules"]["mac"]
+    expected = spec["sha256"]
+    print("Mac game")
+    for folder in game_folders(cfg, arg):
+        exe = folder / spec["file"]
+        digest = hashlib.sha256()
+        try:
+            with exe.open("rb") as stream:
+                while chunk := stream.read(1024 * 1024):
+                    digest.update(chunk)
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as err:
+            rep.note(f"Could not read {exe}: {err}")
+            continue
+        actual = digest.hexdigest()
+        if actual != expected:
+            rep.note(f"{exe}: SHA-256 {actual} (expected {expected})")
+            continue
+        rep.ok(str(exe), f"SHA-256 matches {expected}")
+        if rep.failed:
+            return 1
+        config.save_local({"mac_game_dir": folder.resolve().as_posix()})
+        print("Saved mac_game_dir to config.local.json.")
+        return 0
+    target = Path(arg).expanduser() / spec["file"] if arg else spec["file"]
+    rep.bad("Mac executable", f"could not verify {target}",
+            "pass --game \"<folder containing Civilization V.app>\", or verify the game files in Steam")
+    return 1
+
+
 def step_game(rep, cfg, arg):
     print("Game")
     target, want = cfg["target_exe"], cfg["target_build_hash"]
-    cands = [Path(arg)] if arg else []
-    if not arg and cfg.get("game_dir"):
-        cands.append(Path(cfg["game_dir"]))
-    if not arg:
-        cands += find_games(target)
     seen = []
-    for d in cands:
+    for d in game_folders(cfg, arg):
         exe = d / target
         if exe in seen or not exe.is_file():
             continue
@@ -430,8 +473,7 @@ def step_data(rep):
     game_dir = config.load().get("game_dir")
     for m in config.all_modules():
         if m.format != "pe":
-            rep.note(f"{m.id}: {m.format} binaries aren't supported by the tools yet; skipped "
-                     f"(see {m.rel(m.root / 'README.md')})")
+            rep.note(f"{m.id}: skipping {m.format} scope and queue (see {m.rel(m.root / 'README.md')})")
             continue
         fcsv = config.functions_csv(m.id)
         label = f"{m.id}: function list"
@@ -479,9 +521,13 @@ def step_test_match(rep):
 
 def run(args):
     rep = Report()
-    cfg = config.load()
+    # Setup defaults to the native game on macOS. Explicit module selection wins.
+    mid = os.environ.get("C5D_MODULE") or ("mac" if sys.platform == "darwin" else config.DEFAULT_MODULE)
+    cfg = config.load(mid)
     print(f"civ5-decomp setup ({ROOT})\n")
-    step_python(rep, not args.no_install)
+    step_python(rep, not args.no_install, needs_capstone=mid != "mac")
+    if mid == "mac":
+        return setup_mac(rep, cfg, args.game)
     found = {}
     found.update(step_game(rep, cfg, args.game))
     found.update(step_ghidra(rep, cfg, args.ghidra))

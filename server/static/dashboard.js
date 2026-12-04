@@ -22,7 +22,7 @@ const modelColour = (() => {
 
 // one colour per binary (exe / db / loc), the same on every chart and label. A legacy
 // build of a binary (exe-2014) is shown as that binary: same label, same colour.
-const MODS = ["exe", "db", "loc"];
+const MODS = ["exe", "db", "loc", "mac"];
 const MOD_INFO = {};          // module -> {label, build?}; render() fills it from /api/stats
 const modLabel = (m) => (MOD_INFO[m] && MOD_INFO[m].label) || m.replace(/-\d+$/, "");
 const modColour = (m) => (MODS.includes(modLabel(m)) ? `var(--mod-${modLabel(m)})` : "var(--faint)");
