@@ -42,15 +42,44 @@ python3 tools/c5d.py --module mac setup --game "/Volumes/Games/steamapps/common/
 ```
 
 A different hash produces a failed check and shows both digests. Verify the game
-files in Steam and rerun setup. Mac support currently ends at executable verification.
+files in Steam and rerun setup.
 The compiler and SDK in the table above identify Aspyr's original build. Function
 analysis, compilation and byte matching for this module are future work.
 
-Mac tooling changes go through GitHub pull requests. The project site tracks individual
-function matches. Sign in there and create a token when you want to claim and report
-a function from a supported queue. Local setup runs without an account. The project
-also publishes terms for contributions. [Function workflow](https://civ5decomp.com/how) ·
+## Function coordination
+
+Mac tooling changes go through GitHub pull requests. Local setup runs without an account.
+To reserve a Mac function once a maintainer imports the queue, sign in to the project
+site with GitHub, accept the terms, and run the login command from the Account page.
+[Account](https://civ5decomp.com/account) ·
 [Contributor terms](https://civ5decomp.com/legal#terms)
+
+```sh
+python3 tools/c5d.py --module mac remote claim --n 1
+python3 tools/c5d.py --module mac remote status
+```
+
+The claim prints an unslid virtual address and a worker ID. To give it back, run
+`python3 tools/c5d.py --module mac remote release <address>` with the printed address.
+Mac claims reserve work on the server. Generating a local task bundle and reporting
+a verified match still require Mac tooling under development.
+
+### Importing a Mac queue
+
+After deploying the server changes, a maintainer can import a reviewed CSV of Mac
+function metadata. From the deployed checkout with `C5D_DB` pointing at the service
+database, preview the import and then apply it.
+
+```sh
+python3 server/manage.py import --module mac --queue /path/to/queue.csv --dry-run
+python3 server/manage.py import --module mac --queue /path/to/queue.csv
+```
+
+The importer reads `entry,size,name,conv,depth,cluster,pending_callees`. Addresses
+use hexadecimal virtual addresses from the pinned Steam executable on disk.
+`pending_callees` of zero marks a function ready to claim. The first import adds
+the Mac module to the current dashboard. Re-importing refreshes queue metadata and
+preserves active claims. The Mac queue generator is a follow-up.
 
 ## Getting it without a Mac
 
