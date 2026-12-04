@@ -300,7 +300,7 @@ def check_other_modules(rep, cfg, game_dir, done):
     before anyone works on them. A mismatch only matters for that module, so it's a note."""
     for mid, spec in cfg.get("modules", {}).items():
         f = spec["file"]
-        if f == done:
+        if f == done or spec.get("format", "pe") != "pe":     # the Mac build isn't in this install
             continue
         path = Path(game_dir) / f
         if exe_is_target(path, spec.get("build_hash", "")):
@@ -429,6 +429,10 @@ def step_data(rep):
     print("Function list, scope and work queue")
     game_dir = config.load().get("game_dir")
     for m in config.all_modules():
+        if m.format != "pe":
+            rep.note(f"{m.id}: {m.format} binaries aren't supported by the tools yet; skipped "
+                     f"(see {m.rel(m.root / 'README.md')})")
+            continue
         fcsv = config.functions_csv(m.id)
         label = f"{m.id}: function list"
         if fcsv.parent != m.data:

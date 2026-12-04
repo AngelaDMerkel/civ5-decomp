@@ -21,6 +21,14 @@
       "file": "CvLocalizationWin32Final Release.dll",
       "build_hash": "050ec4dba67f090c114dd10fb29d4e24d2e6eefd11eac951ae87e678ecd8e174",
       "build": "Steam final build, 2014-11-19 (localization DLL)"
+    },
+    "mac": {
+      "file": "Civilization V.app/Contents/MacOS/Civilization V",
+      "format": "macho",
+      "arch": "x86_64",
+      "toolchain": "Apple clang 10.0.0 (Xcode 10), libc++, macOS 10.14 SDK, minimum macOS 10.11.6",
+      "sha256": "d56d6bfbc0ef517fcb7cbaff46c42d1bdfab809c084684045761bd9d85807ee9",
+      "build": "Steam macOS build (64-bit Aspyr port), downloaded 2026-12-03"
     }
   },
   "ghidra_version": "10.3.2",
