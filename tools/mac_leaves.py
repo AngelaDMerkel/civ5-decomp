@@ -53,11 +53,14 @@ def leaf_body(md, data, address):
             return None
         else:
             for op in ins.operands:
-                if op.type == capstone.x86.X86_OP_MEM and (
-                    not op.mem.base or op.mem.segment or
-                    op.mem.base in (capstone.x86.X86_REG_RIP, capstone.x86.X86_REG_EIP)
-                ):
-                    return None
+                if op.type == capstone.x86.X86_OP_MEM:
+                    mem = op.mem
+                    # lea reg, [index*scale] is arithmetic on an input register.
+                    # With a displacement, an index-only operand can address a global.
+                    scaled_index = ins.id == capstone.x86.X86_INS_LEA and mem.index and mem.disp == 0
+                    if (mem.segment or mem.base in (capstone.x86.X86_REG_RIP, capstone.x86.X86_REG_EIP)
+                            or (not mem.base and not scaled_index)):
+                        return None
                 if op.type == capstone.x86.X86_OP_IMM and op.imm >= 0x100000000:
                     return None
     if end is None or consumed != len(data):

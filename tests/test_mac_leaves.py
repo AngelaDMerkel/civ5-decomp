@@ -20,11 +20,17 @@ import mac_leaves
     "e800000000c3",          # call
     "eb00c3",                # jump
     "488b0500000000c3",      # RIP-relative data
+    "488d048d00100000c3",    # displacement plus scaled index
     "c39055",                # another body after a return and padding
     "c30f",                  # undecodable trailing byte
 ])
 def test_leaf_rejects_incomplete_or_address_dependent_code(assembly):
     assert mac_leaves.leaf_body(mac_leaves.decoder(), bytes.fromhex(assembly), 0) is None
+
+
+def test_scaled_index_lea_is_register_arithmetic():
+    code = bytes.fromhex("488d048d00000000c3")  # four times an input, then return
+    assert mac_leaves.leaf_body(mac_leaves.decoder(), code, 0) == code
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="links a synthetic executable with the Mac SDK")
