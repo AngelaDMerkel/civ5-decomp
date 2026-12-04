@@ -17,8 +17,40 @@ Mac modules for them. Lua is linked in too and is out of scope. So are the other
 the bundle: the `libCvGameCoreDLL_*.dylib` game cores (Firaxis released that source), the
 `AppBundleExe` launcher, and the third-party dylibs.
 
-The tools only read PE files so far: `c5d setup` skips this module, and the entry in
-`config.json` has no `build_hash` (that hash is PE-specific).
+## Verify your Steam install
+
+You need Python 3.10 or newer and your own Steam copy of Civilization V for macOS.
+Setup uses Python's standard library to read the executable. It works on Apple silicon
+without Rosetta because it never launches the Intel game. Git is needed to clone the
+repository. Apple supplies Git and the optional `otool` binary inspector through
+`xcode-select --install`. [Python for macOS](https://www.python.org/downloads/macos/) ·
+[Apple Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)
+
+Run setup from the repository root on macOS.
+
+```sh
+python3 tools/c5d.py setup
+```
+
+Setup searches the default Steam library and additional libraries registered with
+Steam. It computes a whole-file SHA-256 and prints the matching digest on success.
+It saves the folder containing the app as `mac_game_dir` in the git-ignored
+`config.local.json`. To select another install, pass the folder containing the app.
+
+```sh
+python3 tools/c5d.py --module mac setup --game "/Volumes/Games/steamapps/common/Sid Meier's Civilization V"
+```
+
+A different hash produces a failed check and shows both digests. Verify the game
+files in Steam and rerun setup. Mac support currently ends at executable verification.
+The compiler and SDK in the table above identify Aspyr's original build. Function
+analysis, compilation and byte matching for this module are future work.
+
+Mac tooling changes go through GitHub pull requests. The project site tracks individual
+function matches. Sign in there and create a token when you want to claim and report
+a function from a supported queue. Local setup runs without an account. The project
+also publishes terms for contributions. [Function workflow](https://civ5decomp.com/how) ·
+[Contributor terms](https://civ5decomp.com/legal#terms)
 
 ## Getting it without a Mac
 

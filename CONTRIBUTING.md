@@ -9,7 +9,8 @@ game files, machine code, disassembly or Ghidra output, only the C++ you write.
 
 ## 1. Install the tools
 
-You need Windows and the following:
+For the macOS Steam build, follow the [Mac setup instructions](modules/mac/README.md#verify-your-steam-install).
+For Windows function matching, install the following tools.
 
 | Tool | Version | Notes |
 |---|---|---|

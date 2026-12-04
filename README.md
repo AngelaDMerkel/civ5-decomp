@@ -1,16 +1,18 @@
 # civ5-decomp
 
-A byte-matching decompilation of *Sid Meier's Civilization V* (the Steam build from
-Nov 2026; the original Nov 2014 build is kept as a view-only legacy build), modelled on the approach used by fnvdecomp. It covers the three binaries whose
-source Firaxis never published, each a **module** with its own folder under `modules/`:
+A byte-matching decompilation of *Sid Meier's Civilization V*, modelled on the approach
+used by fnvdecomp. The three Windows targets cover binaries whose source Firaxis never
+published. The project targets the November 2026 Steam build and keeps the November
+2014 exe for reference. Each target has its own folder under `modules/`.
 
 | Module | Binary | In scope |
 |---|---|---|
 | `exe` | `CivilizationV_DX11.exe`, the engine | everything but the C runtime and other libraries |
 | `db` | `CvGameDatabaseWin32Final Release.dll`, the game database | Firaxis' code; not SQLite 3.7.17, which is compiled into it |
 | `loc` | `CvLocalizationWin32Final Release.dll`, text and formatting | Firaxis' code; not ICU 4.4, which is compiled into it |
+| `mac` | `Civilization V` inside the Aspyr Steam app | setup verifies the x86-64 executable |
 
-Every command works on the exe unless given `--module db`/`loc` or an address such as
+Matching commands work on the Windows exe unless given `--module db`/`loc` or an address such as
 `db:0x10001234` (both DLLs load at `0x10000000`, so an address alone is ambiguous).
 
 The gameplay DLL (`CvGameCore_Expansion2.dll`) is **not** in scope here:
@@ -527,6 +529,14 @@ build/<module>/    generated output per module; build/objcache/ is shared (git-i
 ```
 
 ## Quick start
+
+### macOS
+
+From the checkout, run `python3 tools/c5d.py setup` with Python 3.10+ and your Steam
+copy of Civilization V installed. Setup finds the Mac app and checks its executable's
+SHA-256 against the recorded build. [Mac tools and setup instructions](modules/mac/README.md#verify-your-steam-install)
+
+### Windows
 
 ```bash
 python tools/c5d.py setup     # find + check everything, write config.local.json
