@@ -43,8 +43,26 @@ python3 tools/c5d.py --module mac setup --game "/Volumes/Games/steamapps/common/
 
 A different hash produces a failed check and shows both digests. Verify the game
 files in Steam and rerun setup.
-The compiler and SDK in the table above identify Aspyr's original build. Function
-analysis, compilation and byte matching for this module are future work.
+The compiler and SDK in the table above identify Aspyr's original build.
+
+## Build the first function queue
+
+Install Apple's Command Line Tools for `clang++`. From the checkout, set up a Python
+environment for LIEF (Mach-O parsing) and Capstone (x86-64 disassembly).
+
+```sh
+python3 -m venv build/mac-venv
+source build/mac-venv/bin/activate
+python -m pip install -r requirements-mac.txt
+python tools/c5d.py --module mac queue
+```
+
+The command checks the executable's SHA-256 and writes `build/mac/queue.csv` for
+the server importer. The initial queue covers exported methods on the game's map
+and mod-data classes. An entry must have an unambiguous export, a Mach-O function
+start and a straight-line body ending in a return. Calls, jumps, address-dependent
+memory references and excluded library ranges are skipped. The entry size includes
+the return and excludes trailing alignment NOPs.
 
 ## Function coordination
 
@@ -61,8 +79,24 @@ python3 tools/c5d.py --module mac remote status
 
 The claim prints an unslid virtual address and a worker ID. To give it back, run
 `python3 tools/c5d.py --module mac remote release <address>` with the printed address.
-Mac claims reserve work on the server. Generating a local task bundle and reporting
-a verified match still require Mac tooling under development.
+
+To reserve a function **and** generate a local task bundle in one step, start with
+`task next`. It uses the configured coordination server. Run the following from the
+active Python environment, substituting the printed address for `<address>` and
+the contributor's model ID or `hand` for `<model>`.
+
+```sh
+python tools/c5d.py --module mac --worker w1 task next --n 1 --model <model>
+# Read build/mac/tasks/<address>/TASK.md, then write the C++ and symbol file.
+python tools/c5d.py --module mac --worker w1 match --addr <address> -v
+python tools/c5d.py --module mac --worker w1 remote report <address> --model <model>
+```
+
+The matcher cross-compiles the C++ to an Intel Mach-O object with Clang. It requires
+the expected exported symbol and compares the whole function body byte-for-byte
+against the verified executable. Objects with text relocations or additional functions
+are rejected. Current Clang can reproduce some leaves from the older Aspyr toolchain.
+The task bundle and object code stay local.
 
 ### Importing a Mac queue
 
@@ -79,7 +113,10 @@ The importer reads `entry,size,name,conv,depth,cluster,pending_callees`. Address
 use hexadecimal virtual addresses from the pinned Steam executable on disk.
 `pending_callees` of zero marks a function ready to claim. The first import adds
 the Mac module to the current dashboard. Re-importing refreshes queue metadata and
-preserves active claims. The Mac queue generator is a follow-up.
+preserves active claims. To verify reports from the merged source, run the unfiltered
+`python tools/c5d.py --module mac match` on a machine with the pinned game, then
+provide its `build/mac/status.csv` to the maintainer for
+`python3 server/manage.py verify --module mac --status /path/to/status.csv`.
 
 ## Getting it without a Mac
 
