@@ -1,0 +1,3 @@
+0x0077d4e0 ?WriteTrackerList@TrackerWriter_0077d4e0@@QAEXXZ
+0x009a290c ??_C@_0M@JCPOHFKB@TrackerList?$AA@
+0x00889ce8 _memcpy

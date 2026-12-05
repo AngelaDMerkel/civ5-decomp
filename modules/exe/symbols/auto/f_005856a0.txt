@@ -1,0 +1,10 @@
+0x005856a0 ?ResetDefaults@CameraSettings_005856a0@@QAEXXZ
+0x009542d8 __real@41700000
+0x00a1bd70 __real@3f333333
+0x0094e970 __real@42480000
+0x0095e1a0 __real@43fa0000
+0x00a1bce0 __real@40000000
+0x00a1bd00 __real@40400000
+0x00a1bd20 __real@40a00000
+0x0094c594 __real@44bb8000
+0x0095e19c __real@43480000

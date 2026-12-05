@@ -1,0 +1,12 @@
+0x006e3b80 ?lCachedLookup_006e3b80@@YAHPAUlua_State@@@Z
+0x009390ec __imp_?ColumnType@Results@Database@@QAE?AW4ColumnTypes@2@H@Z
+0x009390e8 __imp_?GetFloat@Results@Database@@QAEMH@Z
+0x00889564 _lua_tolstring
+0x00889588 _lua_touserdata
+0x008895b8 _lua_pushnil
+0x00889540 _lua_pushinteger
+0x00889558 _lua_pushnumber
+0x0088953a _lua_pushboolean
+0x0088957c _lua_type
+0x00889570 _lua_pushvalue
+0x0088955e _lua_rawset

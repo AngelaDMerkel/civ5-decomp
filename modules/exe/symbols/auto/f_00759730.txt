@@ -1,0 +1,14 @@
+0x00759730 ?lCachedCall_00759730@@YAHPAUlua_State@@@Z
+0x00759190 ?lUnk_00759190@@YAHPAUlua_State@@@Z
+0x008895d6 _lua_rawget
+0x008895dc _lua_setmetatable
+0x00889648 _lua_call
+0x0088951c _lua_pushstring
+0x00889534 _lua_createtable
+0x0088955e _lua_rawset
+0x0088956a _lua_pushcclosure
+0x00889570 _lua_pushvalue
+0x00889576 _lua_settop
+0x0088957c _lua_type
+0x009973d0 ?g_szMode_009973d0@@3QBDB
+0x009973d8 ?g_szWeakValues_009973d8@@3QBDB

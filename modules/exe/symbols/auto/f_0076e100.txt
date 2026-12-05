@@ -1,0 +1,15 @@
+0x0076e100 ?RegisterEventMethods_0076e100@@YAXPAUlua_State@@HHH@Z
+0x00758840 ?l_Add@@YAHPAUlua_State@@@Z
+0x0076df20 ?l_Call@@YAHPAUlua_State@@@Z
+0x006e7300 ?l_Count@@YAHPAUlua_State@@@Z
+0x0076dfe0 ?l_Remove@@YAHPAUlua_State@@@Z
+0x006ec0e0 ?l_RemoveAll@@YAHPAUlua_State@@@Z
+0x0088951c _lua_pushstring
+0x00889570 _lua_pushvalue
+0x0088956a _lua_pushcclosure
+0x0088955e _lua_rawset
+0x0099cf84 ?g_szAdd_0099cf84@@3QBDB
+0x0099cf88 ?g_szCall_0099cf88@@3QBDB
+0x0099cf90 ?g_szCount_0099cf90@@3QBDB
+0x0099cf98 ?g_szRemove_0099cf98@@3QBDB
+0x0099cfa0 ?g_szRemoveAll_0099cfa0@@3QBDB

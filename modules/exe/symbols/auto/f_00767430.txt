@@ -1,0 +1,2 @@
+0x00767430 ?lGetModProperties_00767430@@YAHPAUlua_State@@@Z
+0x0099b398 ??_C@_0EG@EJBHGLHC@SELECT?5Name?0?5Value?5FROM?5ModPrope@

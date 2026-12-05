@@ -1,0 +1,5 @@
+0x00436ac0 ?OnPolicyResponse@NetSteamServer_00436ac0@@QAEXPAUGSPolicyResponse_t@@@Z
+0x00a18de4 ??_C@_0DD@NPGFOMFP@STEAM?3?5Server?5policy?5response?5re@
+0x00939e14 __imp__SteamGameServer
+0x00a18e18 ??_C@_0BN@MEHBCHI@STEAM?3?5Server?5is?5VAC?5secure?4?$AA@
+0x00a18e38 ??_C@_0CB@CDKMKIED@STEAM?3?5Server?5SteamID?5?$DN?5?$CFu?3?$CFu?3?$CFu@

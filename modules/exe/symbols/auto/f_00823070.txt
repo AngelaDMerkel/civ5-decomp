@@ -1,0 +1,2 @@
+0x00823070 ?GetBuffer@ConstantBufferCache_00823070@@QAEXIPAPAUID3D11Buffer@@@Z
+0x02ea143c ?g_pDevice_02ea143c@@3PAUID3D11Device@@A

@@ -1,0 +1,8 @@
+0x006db520 ?PushPath_006db520@@YAXPAUlua_State@@PBUPath_006db520@@@Z
+0x00985e10 ?g_szX_00985e10@@3QBDB
+0x00985e14 ?g_szY_00985e14@@3QBDB
+0x00985e18 ?g_szTurn_00985e18@@3QBDB
+0x00889534 _lua_createtable
+0x00889558 _lua_pushnumber
+0x00889528 _lua_setfield
+0x00889522 _lua_rawseti
