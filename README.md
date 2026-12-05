@@ -10,7 +10,7 @@ published. The project targets the November 2026 Steam build and keeps the Novem
 | `exe` | `CivilizationV_DX11.exe`, the engine | everything but the C runtime and other libraries |
 | `db` | `CvGameDatabaseWin32Final Release.dll`, the game database | Firaxis' code; not SQLite 3.7.17, which is compiled into it |
 | `loc` | `CvLocalizationWin32Final Release.dll`, text and formatting | Firaxis' code; not ICU 4.4, which is compiled into it |
-| `mac` | `Civilization V` inside the Aspyr Steam app | setup verifies the x86-64 executable |
+| `mac` | `Civilization V` inside the Aspyr Steam app | identified engine, UI, database, localization and other game functions ([scope and reservation data](modules/mac/README.md#which-functions-are-in-scope)) |
 
 Matching commands work on the Windows exe unless given `--module db`/`loc` or an address such as
 `db:0x10001234` (both DLLs load at `0x10000000`, so an address alone is ambiguous).
