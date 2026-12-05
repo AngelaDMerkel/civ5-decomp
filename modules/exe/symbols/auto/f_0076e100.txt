@@ -1,6 +1,6 @@
 0x0076e100 ?RegisterEventMethods_0076e100@@YAXPAUlua_State@@HHH@Z
 0x00758840 ?l_Add@@YAHPAUlua_State@@@Z
-0x0076df20 ?l_Call@@YAHPAUlua_State@@@Z
+0x0076df20 ?l_Call_0076df20@@YAHPAUlua_State@@@Z
 0x006e7300 ?l_Count@@YAHPAUlua_State@@@Z
 0x0076dfe0 ?l_Remove@@YAHPAUlua_State@@@Z
 0x006ec0e0 ?l_RemoveAll@@YAHPAUlua_State@@@Z

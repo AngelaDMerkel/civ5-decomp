@@ -3,7 +3,7 @@
 // src: SDK
 int l_Add(lua_State* L);
 // src: GUESS (confidence: medium)
-int l_Call(lua_State* L);
+int l_Call_0076df20(lua_State* L);
 // src: SDK
 int l_Count(lua_State* L);
 // src: SDK
@@ -32,7 +32,7 @@ void RegisterEventMethods_0076e100(lua_State* L, int table, int callUpvalue, int
     lua_rawset(L, table);
     lua_pushstring(L, g_szCall_0099cf88);
     lua_pushvalue(L, callUpvalue);
-    lua_pushcclosure(L, l_Call, 1);
+    lua_pushcclosure(L, l_Call_0076df20, 1);
     lua_rawset(L, table);
     lua_pushstring(L, g_szCount_0099cf90);
     lua_pushvalue(L, upvalue);
