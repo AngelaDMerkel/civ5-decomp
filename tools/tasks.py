@@ -173,6 +173,7 @@ def write_bundle(ctx, row, queue_by_addr, names, symbols_by_addr, imports, last_
         + (f" (registers read on entry: {row['entry_regs']})" if row["entry_regs"] else ""),
         f"- Callers: {row['callers']}; callees in scope: {row['callees']}; "
         f"cluster size {row['cluster_size']}",
+        *family_line(m, row),
         "",
         RULES.format(src=src, addr=(f"0x{addr:08x}" if m.id == config.DEFAULT_MODULE
                                          else f"{m.id}:0x{addr:08x}"), worker=worker,
@@ -194,6 +195,17 @@ def write_bundle(ctx, row, queue_by_addr, names, symbols_by_addr, imports, last_
         parts += ["", "## Previous attempt (matcher output)", "```", last_diff[-6000:], "```"]
     (d / "TASK.md").write_text("\n".join(parts) + "\n", encoding="utf-8")
     return d / "TASK.md", src
+
+
+def family_line(m, row):
+    """With `--order family`: the most similar matched function, as a place to start."""
+    sib = row.get("_sibling")
+    if not sib:
+        return []
+    src = m.src / "auto" / f"f_{sib:08x}.cpp"
+    where = f" (`{m.rel(src)}`, `{m.rel(m.symbols_dir / 'auto' / f'f_{sib:08x}.txt')}`)" if src.exists() else ""
+    return [f"- Most similar matched function: `0x{sib:08x}`{where}; it may share headers, "
+            "symbols and flags"]
 
 
 def log_attempt(build, rec):

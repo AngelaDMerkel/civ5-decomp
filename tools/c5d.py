@@ -841,7 +841,7 @@ def cmd_classes(args):
     return 0
 
 
-def pick_tasks(ctx, n, tries, min_size=5, max_size=None):
+def pick_tasks(ctx, n, tries, min_size=5, max_size=None, order="size"):
     import tasks
     tried = tasks.attempts_by_addr(BUILD)
     status = load_status()
@@ -856,8 +856,43 @@ def pick_tasks(ctx, n, tries, min_size=5, max_size=None):
         if len(tried.get(a, [])) >= tries:
             continue
         out.append(r)
-        if len(out) >= n:
+        if order == "size" and len(out) >= n:
             break
+    if order == "family":
+        out = family_order(ctx, out, status)
+    return out[:n]
+
+
+def family_order(ctx, cands, status):
+    """Candidates closest to matched code first (tools/families.py). Each returned row
+    gets "_family" (the reason) and "_sibling" (most similar matched function)."""
+    import families
+    from workqueue import read_callgraph
+    matched = {a for a, s in status.items() if s == "MATCH"}
+    callgraph = read_callgraph(M.data / "callgraph.csv")
+    iat = set(ctx.imports)
+    rows = {int(r["entry"], 16): r for r in ctx.rows}
+    refs_of = {a: set(callgraph.get(a, ())) | families.import_refs(ctx.image, a, int(r["size"]), iat)
+               for a, r in rows.items()}       # all functions, so rarity doesn't depend on the filters
+    order = sorted(rows)
+    pos = {a: i for i, a in enumerate(order)}
+
+    def neighbors(a):
+        i = pos[a]
+        return [order[j] for j in (i - 1, i + 1) if 0 <= j < len(order)]
+
+    seen = {}
+
+    def class_matched(c):
+        if c not in seen:
+            seen[c] = bool(ctx.classes.members(c, include_shared=False) & matched)
+        return seen[c]
+
+    out = []
+    for r, _score, why, sib in families.rank(cands, matched, refs_of, ctx.classes.owning_classes,
+                                             class_matched, neighbors):
+        r["_family"], r["_sibling"] = why, sib
+        out.append(r)
     return out
 
 
@@ -874,12 +909,13 @@ def cmd_task(args):
     if args.action == "next":
         jobs = pick_and_claim(ctx, args.n, args.tries, args.min_size, args.max_size,
                               lambda i: f"{args.worker_prefix}{i + 1}" if args.worker_prefix
-                              else (WORKER or "w1"), args.local, claim_model(args))
+                              else (WORKER or "w1"), args.local, claim_model(args), args.order)
         prefetch_dumps([int(r["entry"], 16) for r, _w in jobs])
         for r, worker in jobs:
             path, src = tasks.write_bundle(ctx, r, ctx.by_addr, ctx.names, ctx.symbols_by_addr,
                                            ctx.imports, worker=worker)
-            print(f"{r['entry']}  {r['size']:>5}b  {r['conv']:<8} {worker:<5} -> {path.relative_to(ROOT)}")
+            why = f"  [{r['_family']}]" if r.get("_family") else ""
+            print(f"{r['entry']}  {r['size']:>5}b  {r['conv']:<8} {worker:<5} -> {path.relative_to(ROOT)}{why}")
     elif args.action == "check":
         a = addr_arg(args.addr)
         status, out = tasks.check(ctx, a, claims().get(a))
@@ -905,14 +941,15 @@ def claim_model(args):
     return m or ""
 
 
-def pick_and_claim(ctx, n, tries, min_size, max_size, worker_for, local_only=False, model=""):
+def pick_and_claim(ctx, n, tries, min_size, max_size, worker_for, local_only=False, model="",
+                   order="size"):
     """Pick up to `n` tasks from the local queue and claim each one locally and, when logged
     in, on the server. Functions the server says someone else holds (or that are matched
     there) are skipped for the next candidate. -> [(queue row, worker)]"""
     import remote
     server = remote.ServerClaims.from_config(local_only, model=model)
     out = []
-    for r in pick_tasks(ctx, n * 4 + 10, tries, min_size, max_size):
+    for r in pick_tasks(ctx, n * 4 + 10, tries, min_size, max_size, order):
         a = int(r["entry"], 16)
         worker = worker_for(len(out))
         if not server.claim(a, worker):
@@ -1557,6 +1594,8 @@ def main():
     t.add_argument("--tries", type=int, default=3)
     t.add_argument("--min-size", type=int, default=5)
     t.add_argument("--max-size", type=int, default=None)
+    t.add_argument("--order", choices=["size", "family"], default="size",
+                   help="family: functions most like matched code first (size filters still apply)")
     t.add_argument("--worker-prefix", default=None,
                    help="claim each task for its own worker id (<prefix>1, <prefix>2, ...)")
     t.add_argument("--local", action="store_true",
