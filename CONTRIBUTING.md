@@ -103,13 +103,14 @@ python tools/c5d.py match --addr db:0x10007f50 -v # the module comes from the ad
 Both DLLs load at `0x10000000`, so the same address can be a different function in each:
 always say which module you mean. Task bundles for a DLL already write their commands that way.
 
-A fourth module, `mac`, covers the macOS build in `modules/mac/`. Its
-[README](modules/mac/README.md) explains how it differs from the Windows modules.
+A fourth module, `mac`, covers the macOS build. Its guide explains how to hand off a
+queue to the site maintainer and confirm a public reservation. [Mac shared queue](modules/mac/README.md#enable-shared-mac-reservations)
 
 ## 3. Sign in and claim work
 
 1. Sign in with GitHub on the project site's **Account** page, accept the terms, and create an API token.
-2. `python tools/c5d.py remote login --server https://<site> --token c5d_...`
+2. Run the login command shown on that page. For the public queue it uses
+   `python tools/c5d.py remote login --server https://civ5decomp.com --token c5d_...`.
 3. `python tools/c5d.py remote claim --n 3 --model <model id>` reserves functions for 4 hours
    and writes `build/exe/tasks/<address>/TASK.md` for each one, with everything needed to solve it
    (with `--module db` or `loc`: functions from that DLL, under `build/<module>/tasks/`).

@@ -64,24 +64,67 @@ start and a straight-line body ending in a return. Calls, jumps, address-depende
 memory references and excluded library ranges are skipped. The entry size includes
 the return and excludes trailing alignment NOPs.
 
-## Function coordination
+## Enable shared Mac reservations
 
-Mac tooling changes go through GitHub pull requests. Local setup runs without an account.
-To reserve a Mac function once a maintainer imports the queue, sign in to the project
-site with GitHub, accept the terms, and run the login command from the Account page.
-[Account](https://civ5decomp.com/account) ·
-[Contributor terms](https://civ5decomp.com/legal#terms)
+**civ5decomp.com owns the shared queue.** The deploy workflow installs merged server
+changes after tests pass. Adding reservable addresses is a separate database import.
+Running `setup`, `queue`, or `server/dev.py` on a contributor's Mac only affects
+that machine. [Mac reservation support in PR #8](https://github.com/JahsiasWhite/civ5-decomp/pull/8)
+
+1. **Mac contributor — hand off the queue.** Generate `build/mac/queue.csv` using
+   the instructions above. Give the site maintainer the reviewed CSV and the Git
+   revision that generated it (`git rev-parse HEAD`), for example as an attachment
+   on the coordination issue. The CSV contains addresses, sizes, symbol names and
+   scheduling metadata. The maintainer can import it on Linux. The game stays on
+   your Mac. To open
+   a small first batch, keep the CSV header and just the rows available for others
+   to take. Each row with `pending_callees` equal to zero is eligible for a claim.
+2. **Site maintainer — import on the production host.** Put the CSV somewhere the
+   `c5d` service user can read, such as `/var/lib/c5d/imports/mac-queue.csv`.
+   Run the following on the host serving civ5decomp.com. These paths match the
+   supplied systemd service. If the installation differs, use its working directory
+   and its configured `C5D_DB` from `/etc/c5d.env`. Queue import requires access
+   to the existing service database.
+
+   ```sh
+   cd /opt/civ5-decomp
+   sudo -u c5d env C5D_DB=/var/lib/c5d/c5d.sqlite python3 server/manage.py import --module mac --queue /var/lib/c5d/imports/mac-queue.csv --dry-run
+   sudo -u c5d env C5D_DB=/var/lib/c5d/c5d.sqlite python3 server/manage.py import --module mac --queue /var/lib/c5d/imports/mac-queue.csv
+   ```
+
+   Check the preview's row count before applying the second command. Importing into
+   the existing database preserves active claims. Omitting `C5D_DB` uses the
+   checkout's `server/data/c5d.sqlite`, which can make an import appear successful
+   while the production dashboard stays empty.
+3. **Anyone — confirm the queue is public.** The current dashboard shows a `mac`
+   module after the first import. This read-only check prints its counts, including
+   `functions` and `claimed`, without making a reservation.
+
+   ```sh
+   curl -fsS https://civ5decomp.com/api/stats | python3 -c 'import json,sys; print(json.load(sys.stdin)["modules"].get("mac", "No public Mac queue yet"))'
+   ```
+
+### Reserve a function on civ5decomp.com
+
+Each contributor signs in with GitHub, accepts the contributor terms, and creates
+their own token on the public Account page. From the checkout, run the login command
+shown on that page. Its `--server` argument should be `https://civ5decomp.com`.
+Then request one address from the public queue and confirm it appears under your
+account. [Account and login command](https://civ5decomp.com/account)
 
 ```sh
 python3 tools/c5d.py --module mac remote claim --n 1
 python3 tools/c5d.py --module mac remote status
 ```
 
-The claim prints an unslid virtual address and a worker ID. To give it back, run
+The service reserves that address for you for four hours. During that lease a second
+contributor cannot claim it. The claim prints an unslid virtual address and a worker
+ID. To give it back, run
 `python3 tools/c5d.py --module mac remote release <address>` with the printed address.
 
-To reserve a function **and** generate a local task bundle in one step, start with
-`task next`. It uses the configured coordination server. Run the following from the
+When the local and public queues cover the same functions, `task next` can reserve a
+function and generate a local task bundle in one step. Confirm the returned address
+in `remote status` before starting shared work. Run the following from the
 active Python environment, substituting the printed address for `<address>` and
 the contributor's model ID or `hand` for `<model>`.
 
@@ -98,25 +141,13 @@ against the verified executable. Objects with text relocations or additional fun
 are rejected. Current Clang can reproduce some leaves from the older Aspyr toolchain.
 The task bundle and object code stay local.
 
-### Importing a Mac queue
+### Verify merged matches
 
-After deploying the server changes, a maintainer can import a reviewed CSV of Mac
-function metadata. From the deployed checkout with `C5D_DB` pointing at the service
-database, preview the import and then apply it.
-
-```sh
-python3 server/manage.py import --module mac --queue /path/to/queue.csv --dry-run
-python3 server/manage.py import --module mac --queue /path/to/queue.csv
-```
-
-The importer reads `entry,size,name,conv,depth,cluster,pending_callees`. Addresses
-use hexadecimal virtual addresses from the pinned Steam executable on disk.
-`pending_callees` of zero marks a function ready to claim. The first import adds
-the Mac module to the current dashboard. Re-importing refreshes queue metadata and
-preserves active claims. To verify reports from the merged source, run the unfiltered
-`python tools/c5d.py --module mac match` on a machine with the pinned game, then
-provide its `build/mac/status.csv` to the maintainer for
-`python3 server/manage.py verify --module mac --status /path/to/status.csv`.
+After the C++ merges, run `python tools/c5d.py --module mac match` from the merged
+revision on a machine with the pinned game. Give the resulting `build/mac/status.csv`
+to the maintainer to apply with `server/manage.py verify --module mac --status /path/to/status.csv`
+against the same production database. Local development claims and reports stay in
+the development database.
 
 ## Getting it without a Mac
 

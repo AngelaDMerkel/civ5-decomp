@@ -103,6 +103,11 @@ folder once the class it belongs to is known.
 
 ## Website and claim service (`server/`)
 
+**Enabling Mac reservations on civ5decomp.com starts with a queue import.**
+A Mac contributor generates the function list. The site maintainer imports it into
+the running service's database. Contributors then reserve functions through their
+own site accounts. [Mac queue handoff and shared reservation commands](modules/mac/README.md#enable-shared-mac-reservations)
+
 A coordination server written with the Python standard library only (`http.server`
 + `sqlite3`). It hosts the progress dashboard, the contribute/terms/account pages,
 and the claim API. **The server never stores game bytes**: only addresses, sizes,
