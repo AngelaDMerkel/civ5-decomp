@@ -1,0 +1,7 @@
+0x007d2400 ?RequestSlotResync_007d2400@@YAXH@Z
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x007c5ff0 ??0NetSlotMessage_007c5ff0@@QAE@H@Z
+0x007d3080 ?Send@Host_005e88c0@@QAEXPAVNetSlotMessage_007c5ff0@@@Z
+0x007d1970 ?ResetNetSlot_007d1970@@YAXH_N@Z
+0x02c712e4 ?g_netHost_02c712e4@@3PAVHost_005e88c0@@A
+0x02c712d6 ?g_bFlag_02de0446@@3_NA

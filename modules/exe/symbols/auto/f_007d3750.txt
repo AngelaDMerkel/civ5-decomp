@@ -1,0 +1,2 @@
+0x007d3750 ?GetPlayerCount@Host_005e88c0@@QAEH_N@Z
+0x00444870 ?GetPlayerCount@Lobby_00432250@@QBEHXZ

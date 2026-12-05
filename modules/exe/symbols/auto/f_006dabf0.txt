@@ -1,0 +1,3 @@
+0x006dabf0 ?ReadNameSet_006dabf0@@YAXPAUlua_State@@PAUNameSet_006dabf0@@@Z
+0x00939808 __imp__strncpy_s
+0x00889564 _lua_tolstring

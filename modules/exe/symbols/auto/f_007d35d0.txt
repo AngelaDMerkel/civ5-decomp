@@ -1,0 +1,11 @@
+0x007d35d0 ?LoadMultiplayerAssertConfig_007d35d0@@YAXXZ
+0x0046b580 ?SetSection@IniFile_0046b580@@QAEXPBD@Z
+0x0046b8d0 ?GetBool@IniFile_0046b580@@QAEXPBDPA_NH0@Z
+0x00492d00 ?GetUserConfig@EngineOwner_0076c1c0@@QBEPAVUserConfig_007d35d0@@XZ
+0x00b49338 ?g_pEngineOwner_0076c1c0@@3PAUEngineOwner_0076c1c0@@A
+0x0046ff20 ?SetAssertDialogEnabled_00823060@@YAXD@Z
+0x0046ff30 ?SetAssertHook_00823070@@YAXP6AXXZ@Z
+0x0085b020 ?DefaultFunc_0085b020@@YAXXZ
+0x009c0f44 ??_C@_09KBHGJLIO@Debugging?$AA@
+0x009c107c ??_C@_0DP@FLMNEAPP@Set?5to?51?5to?5enable?5the?5dialog?5po@
+0x009c10bc ??_C@_0CA@NOFHJJNC@EnableAssertDialogInMultiplayer?$AA@

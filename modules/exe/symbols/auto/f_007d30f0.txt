@@ -1,0 +1,2 @@
+0x007d30f0 ?IsSlotReady@Host_005e88c0@@QAEHH@Z
+0x00431f90 ?IsSlotReady@Lobby_00432250@@QAEHH@Z

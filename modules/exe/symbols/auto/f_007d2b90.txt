@@ -1,0 +1,3 @@
+0x007d2b90 ?Reset@NetPlayerState_007d2b90@@QAEX_N@Z
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x006c7fd0 ?CreateHandle_0040c140@@YA?AUHandle_0040c140@@H@Z

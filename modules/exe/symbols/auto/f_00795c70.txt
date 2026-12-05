@@ -1,0 +1,2 @@
+0x00795c70 ??$_Uninit_copy@PAUTextRecord_00795c70@@PAU1@V?$allocator@UTextRecord_00795c70@@@std@@@std@@YAPAUTextRecord_00795c70@@PAU1@00AAV?$allocator@UTextRecord_00795c70@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0x00939600 __imp__strcpy_s

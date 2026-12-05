@@ -1,0 +1,11 @@
+0x007d12e0 ?ResetNetState_007d12e0@@YAXXZ
+0x007d2a20 ?Init@NetSlotState_007d2a20@@QAEXH@Z
+0x02c70cd0 ?g_netTable_02c70cd0@@3PAUNetSlotEntry_007d1b00@@A
+0x02c712d0 ?g_netValue_02c712d0@@3HA
+0x02c712d6 ?g_bFlag_02de0446@@3_NA
+0x02c712d5 ?g_bFlag_02de0445@@3_NA
+0x02c712d4 ?g_netFlag_02c712d4@@3_NA
+0x02c712d7 ?g_bFlag_02de0447@@3_NA
+0x02c712d8 ?g_value_02de0448@@3JA
+0x02c712dc ?g_value_02de044c@@3HA
+0x02896480 ?g_netSpin_02896480@@3JC

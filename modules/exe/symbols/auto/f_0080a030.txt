@@ -1,0 +1,2 @@
+0x0080a030 ?CalcPoolSize_0080a030@@YAXHPAH@Z
+0x00b2fcf4 ?g_00c9ed34@@3HA

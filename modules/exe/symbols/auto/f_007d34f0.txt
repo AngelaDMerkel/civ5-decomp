@@ -1,0 +1,5 @@
+0x007d34f0 ??6@YAAAVFDataStream@@AAV0@ABUNetAddress_007d34f0@@@Z
+0x00478bb0 ??6FDataStream@@QAEXABD@Z
+0x00478f20 ??6FDataStream@@QAEXABI@Z
+0x00478fe0 ??6FDataStream@@QAEXAB_K@Z
+0x00489670 ??6@YAAAVFDataStream@@AAV0@ABUNetHostName_00489670@@@Z

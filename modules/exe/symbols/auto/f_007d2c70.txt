@@ -1,0 +1,7 @@
+0x007d2c70 ?UpdateReady@NetPlayerState_007d2c70@@QAEXXZ
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x006c7fd0 ?CreateHandle_0040c140@@YA?AUHandle_0040c140@@H@Z
+0x006661b0 ?GetInterface_006661b0@@YGPAXPAUObj_006661b0@@@Z
+0x007bf020 ?GetFlag_02dd2f5f@@YA_NXZ
+0x007bf2d0 ?GetFlag_02dd2f5b@@YA_NXZ
+0x009c0e2c ?g_guid_009c0e2c@@3UGuid_007d2c70@@B

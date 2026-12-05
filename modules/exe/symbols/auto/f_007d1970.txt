@@ -1,0 +1,6 @@
+0x007d1970 ?ResetNetSlot_007d1970@@YAXH_N@Z
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x007d2ad0 ?SetReady@NetPlayerState_007d2ad0@@QAEX_N@Z
+0x02c70cd0 ?g_netTable_02c70cd0@@3PAUNetSlotEntry_007d1b00@@A
+0x02c712d0 ?g_netValue_02c712d0@@3HA
+0x02c712d6 ?g_bFlag_02de0446@@3_NA

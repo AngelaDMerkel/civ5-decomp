@@ -1,0 +1,2 @@
+0x00797270 ?CopyRecords_00797270@@YAPAUTextRecord_00797270@@PAU1@00@Z
+0x00939600 __imp__strcpy_s

@@ -1,0 +1,2 @@
+0x007d2c20 ?Matches@NetPlayerSlot_007d2c20@@QBE_NXZ
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ

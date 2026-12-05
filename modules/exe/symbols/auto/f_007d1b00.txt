@@ -1,0 +1,4 @@
+0x007d1b00 ?NetSlotMatches_007d1b00@@YA_NH@Z
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x007bb070 ?GetValue@FieldHolder_0076e5c0@@QBEHXZ
+0x02c70cd0 ?g_netTable_02c70cd0@@3PAUNetSlotEntry_007d1b00@@A

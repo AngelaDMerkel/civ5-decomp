@@ -1,0 +1,4 @@
+0x007d3830 ?SetAutoStart@Host_005e88c0@@QAEX_N@Z
+0x00444870 ?GetPlayerCount@Lobby_00432250@@QBEHXZ
+0x00431f90 ?GetSlot@Lobby_00432250@@QAEPAHH@Z
+0x00431ff0 ?AreChildrenReady@Lobby_00432250@@QBE_NXZ

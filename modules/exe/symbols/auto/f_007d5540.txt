@@ -1,0 +1,1 @@
+0x007d5540 ?IsSlotLoaded@Host_005e88c0@@QAE_NH@Z

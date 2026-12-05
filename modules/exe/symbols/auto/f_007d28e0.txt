@@ -1,0 +1,7 @@
+0x007d28e0 ?SetNetLock_007d28e0@@YAX_N0@Z
+0x007d28b0 ?NetUnlockDefault_007d28b0@@YAXXZ
+0x02895780 ?g_Idx_0053c4c0@@3HA
+0x02895c48 ?g_Slots_007d28e0@@3PAUSlot_007d28e0@@A
+0x02896480 ?g_netSpin_02896480@@3JC
+0x02c712d7 ?g_bFlag_02de0447@@3_NA
+0x02c712d8 ?g_value_02de0448@@3JA

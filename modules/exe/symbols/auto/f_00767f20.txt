@@ -1,0 +1,8 @@
+0x00767f20 ?GetDlcRelationships_00767f20@@YAHPAUlua_State@@@Z
+0x0099bd08 ?g_szType_0099bd08@@3QBDB
+0x0099bd1c ?g_szMinVersion_0099bd1c@@3QBDB
+0x0099bd28 ?g_szMaxVersion_0099bd28@@3QBDB
+0x0088951c _lua_pushstring
+0x00939078 __imp_?GetText@Results@Database@@QAEPBDH@Z
+0x0099bca0 ??_C@_0GF@DFDIEAHB@SELECT?5Type?0?5PackageId?0?5MinVersi@
+0x0099bd10 ??_C@_09DGLAHHLM@PackageID?$AA@

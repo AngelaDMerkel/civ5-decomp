@@ -1,0 +1,7 @@
+0x007d2370 ?NetTurnUpdate_007d2370@@YA_NH@Z
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x007d3080 ?VirtualCall@Host_005e88c0@@QAEXH@Z
+0x007d1ef0 ?CheckNetTurn_007d1ef0@@YA_NH@Z
+0x02c712e4 ?g_netHost_02c712e4@@3PAVHost_005e88c0@@A
+0x02c712d6 ?g_bFlag_02de0446@@3_NA
+0x02c712d4 ?g_netFlag_02c712d4@@3_NA

@@ -1,0 +1,5 @@
+0x007d3560 ??5@YAAAUStream_0082bde0@@AAU0@AAUNetAddress_007d3560@@@Z
+0x00478e80 ?Read@Stream_0082bde0@@QAEXPAX@Z
+0x004795d0 ?ReadInt@Stream_0082bde0@@QAEXPAH@Z
+0x00479460 ?Read64@Stream_0082bde0@@QAEXPAX@Z
+0x004896e0 ?ReadString_004896e0@@YAXAAUStream_0082bde0@@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z

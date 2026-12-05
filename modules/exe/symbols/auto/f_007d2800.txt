@@ -1,0 +1,3 @@
+0x007d2800 ?PushMessage98@MessageQueue_007d2800@@QAEPAJXZ
+0x0049a900 ?_Insert_n@?$vector@DV?$allocator@D@std@@@std@@IAEXV?$_Vector_const_iterator@DV?$allocator@D@std@@@2@IABD@Z
+0x0045e110 ?Enter@FCriticalSection@@QAEXXZ

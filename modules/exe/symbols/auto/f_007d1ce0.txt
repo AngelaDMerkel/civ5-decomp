@@ -1,0 +1,10 @@
+0x007d1ce0 ?AllLoadingSlotsInGame_007d1ce0@@YA_NXZ
+0x006c7ec0 ?CreateHandle_004455d0@@YA?AUHandle_004455d0@@XZ
+0x006c7f30 ?CreateHandle_0042c640@@YA?AUHandle_0042c640@@XZ
+0x006c7fd0 ?CreateHandle_0040c140@@YA?AUHandle_0040c140@@H@Z
+0x00693280 ?GetValue@FieldHolder_00712c10@@QBEHXZ
+0x007d30f0 ?IsSlotReady@Host_005e88c0@@QAEHH@Z
+0x007d5540 ?IsSlotLoaded@Host_005e88c0@@QAE_NH@Z
+0x02c70cd0 ?g_netTable_02c70cd0@@3PAUNetSlotEntry_007d1b00@@A
+0x02c712d0 ?g_netValue_02c712d0@@3HA
+0x02c712e4 ?g_netHost_02c712e4@@3PAVHost_005e88c0@@A
