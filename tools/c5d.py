@@ -160,7 +160,10 @@ def load_symbols():
     never edit the same file."""
     files = [M.symbols_txt] + sorted(M.symbols_dir.rglob("*.txt"))
     if not M.legacy:
-        return read_symbol_files(files)
+        clashes = {}
+        syms = read_symbol_files(files, clashes)
+        _warn_symbol_clashes(clashes)
+        return syms
     # The shared symbol files hold current-build addresses: each is translated (names
     # with no twin dropped), and the legacy-only files join them. A name listed with two
     # different addresses resolves to the last file read, so files are read in the order
@@ -187,8 +190,10 @@ def load_symbols():
     return syms
 
 
-def read_symbol_files(files):
+def read_symbol_files(files, clashes=None):
+    """clashes, if given, collects {name: {address: [file, ...]}} for names given two addresses."""
     syms = {}
+    seen = {}
     for f in files:
         if not f.exists():
             continue
@@ -196,8 +201,31 @@ def read_symbol_files(files):
             line = line.split("#", 1)[0].strip()
             if line:
                 addr, name = line.split(None, 1)
-                syms[name.strip()] = int(addr, 16)
+                name, va = name.strip(), int(addr, 16)
+                if clashes is not None:
+                    seen.setdefault(name, {}).setdefault(va, []).append(f)
+                syms[name] = va
+    if clashes is not None:
+        clashes.update({n: by for n, by in seen.items() if len(by) > 1})
     return syms
+
+
+_clashes_warned = False
+
+
+def _warn_symbol_clashes(clashes):
+    """One name at two addresses: the combined build uses only the last, so the other
+    file's function DIFFs in verify though it matched alone. Warned once per run."""
+    global _clashes_warned
+    if not clashes or _clashes_warned:
+        return
+    _clashes_warned = True
+    print(f"WARNING: {len(clashes)} symbol name(s) mapped to more than one address; "
+          "rename one side (e.g. add an address suffix):", file=sys.stderr)
+    for name, by in sorted(clashes.items()):
+        print(f"  {name}", file=sys.stderr)
+        for va, fs in sorted(by.items()):
+            print(f"    0x{va:08x}  " + ", ".join(Path(p).name for p in fs), file=sys.stderr)
 
 
 # ---------------------------------------------------------------- workers
