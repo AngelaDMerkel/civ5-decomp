@@ -630,6 +630,13 @@ def fingerprint_mode(args):
 
 
 def cmd_match(args):
+    if M.format == "macho":
+        import mac_match
+        try:
+            return mac_match.match(args, M, GAME_EXE, CFG["modules"]["mac"]["sha256"],
+                                   default_sources(), load_symbols(), record_status)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            sys.exit(f"Mac match: {exc}")
     from binfmt import CoffObject, PEImage
     load_func_sizes()
     syms = load_symbols()
@@ -798,6 +805,17 @@ def load_names():
 
 
 def cmd_fingerprint(_args):
+    if M.format == "macho":
+        import mac_match
+        build = CFG["modules"]["mac"]["sha256"]
+        addresses = {mac_match.source_address(p) for p in M.src.rglob("*.cpp")}
+        if not addresses:
+            sys.exit("No Mac function sources to fingerprint.")
+        refs = mac_match.game_references(M, GAME_EXE, build, addresses)
+        path = M.data / "mac-body-hashes.csv"
+        mac_match.write_references(path, build, refs)
+        print(f"Wrote {len(refs)} original Mac function hashes to {M.rel(path)}")
+        return 0
     """Write data/fingerprints.csv + .json from the game exe (see tools/fingerprint.py)."""
     import fingerprint
     from binfmt import PEImage
@@ -1113,7 +1131,12 @@ def remote_report(r, addrs, model=None, tokens_in=None, tokens_out=None, tokens_
     import remote
     import tasks
     import time
-    ctx = task_context()
+    if M.format == "macho":
+        from types import SimpleNamespace
+        BUILD.mkdir(parents=True, exist_ok=True)
+        ctx = SimpleNamespace(root=ROOT)
+    else:
+        ctx = task_context()
     held = claims()
     by_worker = {}                  # a build leaves out files other workers hold, so one per worker
     for a in addrs:
@@ -1296,9 +1319,6 @@ def cmd_remote(args):
             remote_claim(r, body)
         return 0
     if args.action == "report":
-        if M.format == "macho":
-            sys.exit("Reporting a Mac match requires a local Mach-O matcher. "
-                     "Use `remote status` to view reservations or `remote release <addr>` to release one.")
         if args.claimed:
             if args.addr:
                 sys.exit("give addresses or --claimed, not both")
@@ -1522,7 +1542,7 @@ def require_setup(cmd, args=None):
     if cmd not in NEEDS_SETUP:
         return
     if M.format == "macho":
-        if cmd == "scope":
+        if cmd in ("scope", "match", "fingerprint"):
             return
         sys.exit(f"`{cmd}` does not yet support the Mac executable. "
                  "Use `c5d --module mac setup` to verify it.")

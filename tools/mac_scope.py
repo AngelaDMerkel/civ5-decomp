@@ -268,9 +268,8 @@ def scope_rows(image, overrides, md):
     return rows
 
 
-def run(path, expected, overrides_path, output_dir):
+def verified_image(path, expected):
     try:
-        import capstone
         import lief
     except ImportError as exc:
         raise SystemExit("Mac scope needs Capstone and LIEF. See modules/mac/README.md.") from exc
@@ -285,6 +284,12 @@ def run(path, expected, overrides_path, output_dir):
             image.header.cpu_type != lief.MachO.Header.CPU_TYPE.X86_64 or
             image.header.file_type != lief.MachO.Header.FILE_TYPE.EXECUTE):
         raise SystemExit("Expected an x86-64 Mach-O executable.")
+    return image
+
+
+def run(path, expected, overrides_path, output_dir):
+    import capstone
+    image = verified_image(path, expected)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     rows = scope_rows(image, load_overrides(overrides_path), md)
     game = [r for r in rows if r["scope"] == "game"]

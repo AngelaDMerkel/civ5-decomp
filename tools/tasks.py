@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import config  # noqa: E402  (tools/ is on sys.path wherever these run)
 
@@ -239,6 +240,18 @@ def check_many(ctx, addrs, worker=None):
     cmd += ["match", "-v"]
     for a in addrs:
         cmd += ["--addr", f"0x{a:08x}"]
+    if config.current_module_id() == "mac":
+        with TemporaryDirectory() as work:
+            status = Path(work) / "status.csv"
+            r = subprocess.run([*cmd, "--status-out", str(status)], capture_output=True, text=True, cwd=ctx.root)
+            statuses = dict.fromkeys(addrs, "NONE")
+            if status.exists():
+                with status.open(newline="") as fh:
+                    for row in csv.DictReader(fh):
+                        addr = int(row["address"], 16)
+                        if addr in statuses:
+                            statuses[addr] = row["status"]
+            return statuses, r.stdout + r.stderr
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ctx.root)
     out = r.stdout + r.stderr
     statuses = {a: "NONE" for a in addrs}
