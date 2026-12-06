@@ -268,7 +268,28 @@ def scope_rows(image, overrides, md):
     return rows
 
 
-def run(path, expected, overrides_path, output_dir):
+def sdk_queue_names(path, image):
+    """Read the SDK name map and check each recorded vtable slot against the image."""
+    names = {}
+    if path is None or not path.is_file():
+        return names
+    with path.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            slot = re.fullmatch(r"sdk:\w+\[(\d+)\]@(0x[\da-fA-F]+)", row["source"])
+            address = int(row["address"], 16)
+            if slot is None:
+                raise ValueError(f"{path}: invalid SDK slot for {address:#x}")
+            location = int(slot[2], 16) + 8 * int(slot[1])
+            pointer = bytes(image.get_content_from_virtual_address(location, 8))
+            if pointer != struct.pack("<Q", address):
+                raise ValueError(f"{path}: vtable slot does not point to {address:#x}")
+            if address in names and names[address] != row["name"]:
+                raise ValueError(f"{path}: conflicting names for {address:#x}")
+            names[address] = row["name"]
+    return names
+
+
+def run(path, expected, overrides_path, output_dir, sdk_names_path=None):
     try:
         import capstone
         import lief
@@ -285,6 +306,7 @@ def run(path, expected, overrides_path, output_dir):
             image.header.cpu_type != lief.MachO.Header.CPU_TYPE.X86_64 or
             image.header.file_type != lief.MachO.Header.FILE_TYPE.EXECUTE):
         raise SystemExit("Expected an x86-64 Mach-O executable.")
+    sdk_names = sdk_queue_names(sdk_names_path, image)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     rows = scope_rows(image, load_overrides(overrides_path), md)
     game = [r for r in rows if r["scope"] == "game"]
@@ -300,7 +322,8 @@ def run(path, expected, overrides_path, output_dir):
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(("entry", "size", "name", "conv", "depth", "cluster", "pending_callees"))
         for r in queue:
-            writer.writerow((r["entry"], r["body_size"], r["symbol"] or f"FUN_{r['entry'][2:]}",
+            name = r["symbol"] or sdk_names.get(int(r["entry"], 16)) or f"FUN_{r['entry'][2:]}"
+            writer.writerow((r["entry"], r["body_size"], name,
                              "x86_64-sysv", 0, r["entry"], r["pending_callees"]))
     counts = Counter(r["scope"] for r in rows)
     print(f"{len(rows):,} recorded starts: {len(game):,} in scope, "

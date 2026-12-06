@@ -95,6 +95,23 @@ def test_queue_requires_a_contiguous_measured_body(bytes_hex, want):
     assert mac_scope.measured_body(instructions, len(data), {0x2025}) == want
 
 
+def test_sdk_queue_names_validate_slot_and_unique_identity(tmp_path):
+    path = tmp_path / "sdk_vtables.csv"
+    memory = {0x3010: struct.pack("<Q", 0x4200)}
+    image = SimpleNamespace(get_content_from_virtual_address=lambda va, size: memory.get(va, b""))
+    header = "address,name,source\n"
+    row = "0x4200,Fixture::Foo,sdk:IFixture[2]@0x3000\n"
+    assert mac_scope.sdk_queue_names(path, image) == {}
+    path.write_text(header + row)
+    assert mac_scope.sdk_queue_names(path, image) == {0x4200: "Fixture::Foo"}
+    path.write_text(header + row.replace("[2]", "[3]"))
+    with pytest.raises(ValueError, match="does not point to"):
+        mac_scope.sdk_queue_names(path, image)
+    path.write_text(header + row + row.replace("::Foo", "::Bar"))
+    with pytest.raises(ValueError, match="conflicting names"):
+        mac_scope.sdk_queue_names(path, image)
+
+
 def test_shared_queue_is_the_measured_in_scope_subset():
     data = ROOT / "modules/mac/data"
     with (data / "in-scope.csv").open(newline="") as fh:
@@ -106,6 +123,11 @@ def test_shared_queue_is_the_measured_in_scope_subset():
     measured = [(r["entry"], r["body_size"], r["pending_callees"]) for r in catalog if r["body_size"]]
     assert [(r["entry"], r["size"], r["pending_callees"]) for r in queue] == measured
     assert queue and all(int(r["size"]) > 0 and r["pending_callees"] in ("", "0") for r in queue)
+    with (data.parent / "names/sdk_vtables.csv").open(newline="") as fh:
+        names = {r["address"]: r["name"] for r in csv.DictReader(fh)}
+    symbols = {r["entry"]: r["symbol"] for r in catalog}
+    for r in queue:
+        assert r["name"] == (symbols[r["entry"]] or names.get(r["entry"]) or f"FUN_{r['entry'][2:]}")
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="links a synthetic Mach-O with the macOS SDK")

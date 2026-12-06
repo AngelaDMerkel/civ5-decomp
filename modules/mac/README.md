@@ -50,7 +50,7 @@ analysis, compilation and byte matching for this module are future work.
 
 The [in-scope inventory](data/in-scope.csv) lists **1,363** distinct function entries
 in the pinned executable. Every row gives its unslid address and the evidence for
-including it. A blank symbol means the original name is unknown. The inventory
+including it. A blank symbol means the binary supplies no exported name. The inventory
 includes functions with branches and calls as well as simple getters.
 
 | Evidence in the executable | Entries |
@@ -64,6 +64,13 @@ A virtual-table entry identifies a class that uses the function. It can inherit
 the method from another game class. The generator omits ambiguous slots shared
 with unrecognized owners. Firaxis wrappers for libraries can be in scope even
 when the underlying library implementation is excluded.
+
+For stripped methods with an SDK declaration, the [Mac name map](names/sdk_vtables.csv)
+records the implementation address, readable name, interface, slot and vtable address
+point. The queue generator checks the 64-bit pointer at each recorded slot before using
+the name. Slots use the Mac C++ ABI, including the paired virtual destructor entries in
+the script-argument and memory-stream interfaces. A name identifies a method independently
+of its byte-match status.
 
 The Mach-O function-start table records **32,933** entries in the code section.
 This pass explicitly excludes **861** and leaves **30,709** unreviewed. The latter

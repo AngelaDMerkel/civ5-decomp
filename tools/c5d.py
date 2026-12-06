@@ -1353,7 +1353,8 @@ def cmd_exports(_args):
 def cmd_scope(_args):
     if M.format == "macho":
         import mac_scope
-        return mac_scope.run(GAME_EXE, CFG["modules"]["mac"]["sha256"], M.scope_overrides, BUILD / "inventory")
+        return mac_scope.run(GAME_EXE, CFG["modules"]["mac"]["sha256"], M.scope_overrides,
+                             BUILD / "inventory", M.names / "sdk_vtables.csv")
     import scope
     scope.run(LinkCtx(), M.root, BUILD, GAME_EXE)
     return 0
