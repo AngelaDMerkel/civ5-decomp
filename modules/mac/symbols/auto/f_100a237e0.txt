@@ -1,0 +1,1 @@
+0x100a237e0 __ZNK12ModDataEntry15GetFieldAsFloatEj
