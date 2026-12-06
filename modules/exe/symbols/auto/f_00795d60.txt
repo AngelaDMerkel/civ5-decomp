@@ -1,0 +1,2 @@
+0x00795d60 ??$_Uninit_copy@V?$_Vector_const_iterator@UNamedEntry_00795d60@@V?$allocator@UNamedEntry_00795d60@@@std@@@std@@PAUNamedEntry_00795d60@@V?$allocator@UNamedEntry_00795d60@@@2@@std@@YAPAUNamedEntry_00795d60@@V?$_Vector_const_iterator@UNamedEntry_00795d60@@V?$allocator@UNamedEntry_00795d60@@@std@@@0@0PAU1@AAV?$allocator@UNamedEntry_00795d60@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0x00939600 __imp__strcpy_s
