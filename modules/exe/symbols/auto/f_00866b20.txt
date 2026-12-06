@@ -1,0 +1,1 @@
+0x00866b20 ??$_Push_heap@V?$_Vector_iterator@PAVPrioritized_00866b20@@V?$allocator@PAVPrioritized_00866b20@@@std@@@std@@HPAVPrioritized_00866b20@@UPriorityLess_00866b20@@@std@@YAXV?$_Vector_iterator@PAVPrioritized_00866b20@@V?$allocator@PAVPrioritized_00866b20@@@std@@@0@HHPAVPrioritized_00866b20@@UPriorityLess_00866b20@@@Z

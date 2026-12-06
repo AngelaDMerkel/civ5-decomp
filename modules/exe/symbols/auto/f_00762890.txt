@@ -1,0 +1,6 @@
+0x00762890 ?l_GetSupportedLanguages_005c4d50@@YAHPAUlua_State@@@Z
+0x00889522 _lua_rawseti
+0x00939190 __imp_?GetLanguageCount@StringDictionary@Localization@@QBEIXZ
+0x0093916c __imp_?GetLanguageType@StringDictionary@Localization@@QBEPBDI@Z
+0x009997e0 _s_szLanguageType
+0x009997e8 _s_szLanguageDisplayName

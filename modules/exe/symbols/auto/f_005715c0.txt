@@ -1,0 +1,4 @@
+0x005715c0 ??$get_temporary_buffer@UBlock64_005715c0@@@std@@YA?AU?$pair@PAUBlock64_005715c0@@H@0@H@Z
+0x00a14224 ??_7bad_alloc@stdext@@6B@
+0x05efd478 ?nothrow@std@@3Unothrow_t@1@B
+0x00889fe8 ??2@YAPAXIABUnothrow_t@std@@@Z

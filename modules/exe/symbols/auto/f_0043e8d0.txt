@@ -1,0 +1,4 @@
+0x0043e8d0 ?InitNetwork_0043e8d0@@YA_NXZ
+0x00b41c8f ?g_bModernWindows_00b41c8f@@3_NA
+0x00939a40 __imp__WSACleanup@0
+0x00939a10 __imp__timeBeginPeriod@4

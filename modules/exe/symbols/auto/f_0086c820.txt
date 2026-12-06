@@ -1,0 +1,2 @@
+0x0086c820 ?_Xran@?$bitset@$0CA@@std@@ABEXXZ
+0x00a1b480 ??_C@_0BL@HMFHJKFH@invalid?5bitset?$DMN?$DO?5position?$AA@

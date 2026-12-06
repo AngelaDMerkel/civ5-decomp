@@ -1,0 +1,2 @@
+0x00785920 ?_Xlen@?$deque@HV?$allocator@H@std@@@std@@KAXXZ
+0x00a18698 ??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@

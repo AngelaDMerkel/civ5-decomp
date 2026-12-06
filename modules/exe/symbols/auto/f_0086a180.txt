@@ -1,0 +1,14 @@
+0x0086a180 ?LuaError_0086a180@@YAXPAUlua_State@@PBDZZ
+0x00869cb0 ?PrintError_00903ef0@@YAXPBD@Z
+0x008896d2 _lua_getinfo
+0x008896d8 _lua_getstack
+0x00939604 __imp__sprintf_s
+0x00939610 __imp__vsprintf_s
+0x0093971c __imp___wassert
+0x009cccd9 ?g_szEmpty_009cccd9@@3QBDB
+0x02c62ebc ?s_handler@?1??GetErrorHandler_0086a180@@YAPAUErrorHandler_0086a180@@XZ@4U2@A
+0x02c62ec4 ??_B?1??GetErrorHandler_0086a180@@YAPAUErrorHandler_0086a180@@XZ@51
+0x009cd5e4 ??_C@_02KHAMJCKP@Sl?$AA@
+0x009cd5e8 ??_C@_06LLOMDNII@?$CFs?3?$CFd?6?$AA@
+0x009cd794 ??_C@_17DDNJNNHB@?$AAp?$AAf?$AAn?$AA?$AA@
+0x009cd7a0 ??_C@_1MA@PDBABFKO@?$AAg?$AA?3?$AAB?$AAu?$AAi?$AAl?$AAd?$AAA?$AAg?$AAe?$AAn?$AAt?$AAw?$AAo?$AAr?$AAk?$AA?$AH?$AA4?$AA4?$AAd?$AA3?$AAf?$AA7?$AA7?$AA5?$AAc?$AA9?$AAd?$AA8?$AAd?$AA8?$AA4@

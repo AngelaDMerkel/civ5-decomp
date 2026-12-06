@@ -1,0 +1,6 @@
+0x006c9060 ?QueryInterface@CvEngineUtilityImpl@@UAGPAV1@U_GUID@@@Z
+0x00985440 ?g_guidUtility_00985440@@3U_GUID@@B
+0x00984e4c ?g_guidA_00984e4c@@3U_GUID@@B
+0x00984e5c ?g_guidB_00984e5c@@3U_GUID@@B
+0x00984e6c ?g_guidC_00984e6c@@3U_GUID@@B
+0x006c8790 ?GetGuid_006c8790@@YG?AU_GUID@@XZ

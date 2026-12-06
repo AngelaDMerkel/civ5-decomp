@@ -1,0 +1,13 @@
+0x007f8010 ?GetAmdDriverVersion_007f8010@@YAHPAD@Z
+0x007f7ff0 ?AllocCallback_00891f60@@YGPAXI@Z
+0x00889ce2 _memset
+0x00889e90 _strcpy_s
+0x0088a423 @__security_check_cookie@4
+0x00939238 __imp__LoadLibraryA@4
+0x0093937c __imp__GetProcAddress@8
+0x00939380 __imp__FreeLibrary@4
+0x009c7780 ??_C@_0N@ONBDFELM@atiadlxx?4dll?$AA@
+0x009c7790 ??_C@_0N@CGEPIHBJ@atiadlxy?4dll?$AA@
+0x009c77bc ??_C@_0BI@LOMGKNAO@ADL_Main_Control_Create?$AA@
+0x009c77d4 ??_C@_0BJ@OEDEKBDC@ADL_Main_Control_Destroy?$AA@
+0x009c77f0 ??_C@_0BK@KNLDGEEI@ADL_Graphics_Versions_Get?$AA@
