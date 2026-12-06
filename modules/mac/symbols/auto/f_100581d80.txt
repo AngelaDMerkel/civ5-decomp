@@ -1,0 +1,1 @@
+0x100581d80 __ZNK12CvDLLUtility13IsPitbossHostEv

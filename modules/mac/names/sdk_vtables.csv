@@ -1,0 +1,11 @@
+address,name,source,linkage
+0x100581680,CvDLLUtility::QueryInterface,sdk:ICvEngineUtility4[0]@0x100e4d478,__ZN12CvDLLUtility14QueryInterfaceE4GUID
+0x100581750,CvDLLUtility::Destroy,sdk:ICvEngineUtility4[1]@0x100e4d478,__ZN12CvDLLUtility7DestroyEv
+0x100581aa0,CvDLLUtility::DoTurn,sdk:ICvEngineUtility4[6]@0x100e4d478,__ZN12CvDLLUtility6DoTurnEv
+0x100581ab0,CvDLLUtility::getInterfaceIFace,sdk:ICvEngineUtility4[2]@0x100e4d478,__ZN12CvDLLUtility17getInterfaceIFaceEv
+0x100581b50,CvDLLUtility::GetModsDatabase,sdk:ICvEngineUtility4[9]@0x100e4d478,__ZN12CvDLLUtility15GetModsDatabaseEv
+0x100581d80,CvDLLUtility::IsPitbossHost,sdk:ICvEngineUtility4[14]@0x100e4d478,__ZNK12CvDLLUtility13IsPitbossHostEv
+0x100581d90,CvDLLUtility::GetPitbossSmtpHost,sdk:ICvEngineUtility4[15]@0x100e4d478,__ZNK12CvDLLUtility18GetPitbossSmtpHostEv
+0x100581db0,CvDLLUtility::GetPitbossSmtpLogin,sdk:ICvEngineUtility4[16]@0x100e4d478,__ZNK12CvDLLUtility19GetPitbossSmtpLoginEv
+0x100581dd0,CvDLLUtility::GetPitbossSmtpPassword,sdk:ICvEngineUtility4[17]@0x100e4d478,__ZNK12CvDLLUtility22GetPitbossSmtpPasswordEv
+0x100581df0,CvDLLUtility::GetPitbossEmail,sdk:ICvEngineUtility4[18]@0x100e4d478,__ZNK12CvDLLUtility15GetPitbossEmailEv

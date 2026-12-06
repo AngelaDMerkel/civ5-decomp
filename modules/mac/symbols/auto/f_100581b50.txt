@@ -1,0 +1,2 @@
+0x100581b50 __ZN12CvDLLUtility15GetModsDatabaseEv
+0x100efc970 _gCiv5App
