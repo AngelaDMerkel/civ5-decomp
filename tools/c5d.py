@@ -1351,6 +1351,9 @@ def cmd_exports(_args):
 
 
 def cmd_scope(_args):
+    if M.format == "macho":
+        import mac_scope
+        return mac_scope.run(GAME_EXE, CFG["modules"]["mac"]["sha256"], M.scope_overrides, BUILD / "inventory")
     import scope
     scope.run(LinkCtx(), M.root, BUILD, GAME_EXE)
     return 0
@@ -1519,6 +1522,8 @@ def require_setup(cmd, args=None):
     if cmd not in NEEDS_SETUP:
         return
     if M.format == "macho":
+        if cmd == "scope":
+            return
         sys.exit(f"`{cmd}` does not yet support the Mac executable. "
                  "Use `c5d --module mac setup` to verify it.")
     if cmd == "match" and fingerprint_mode(args):

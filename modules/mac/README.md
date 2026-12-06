@@ -46,6 +46,50 @@ files in Steam and rerun setup.
 The compiler and SDK in the table above identify Aspyr's original build. Function
 analysis, compilation and byte matching for this module are future work.
 
+## Which functions are in scope?
+
+The [in-scope inventory](data/in-scope.csv) lists **1,363** distinct function entries
+in the pinned executable. Every row gives its unslid address and the evidence for
+including it. A blank symbol means the original name is unknown. The inventory
+includes functions with branches and calls as well as simple getters.
+
+| Evidence in the executable | Entries |
+|---|---:|
+| Primary virtual-table slot for a recognized game class | 1,026 |
+| Named export belonging to a reviewed game owner or API | 278 |
+| Instruction referencing a Firaxis source file | 38 |
+| Instruction referencing a Civ-specific identifier | 21 |
+
+A virtual-table entry identifies a class that uses the function. It can inherit
+the method from another game class. The generator omits ambiguous slots shared
+with unrecognized owners. Firaxis wrappers for libraries can be in scope even
+when the underlying library implementation is excluded.
+
+The Mach-O function-start table records **32,933** entries in the code section.
+This pass explicitly excludes **861** and leaves **30,709** unreviewed. The latter
+include stripped game and library functions whose ownership still needs evidence.
+New ownership rules or documented ranges in `scope_overrides.txt` can expand coverage.
+
+### Reproduce the inventory
+
+Run these commands from the checkout using the Steam build verified by setup.
+
+```sh
+python3 -m venv build/mac-scope-venv
+source build/mac-scope-venv/bin/activate
+python -m pip install -r requirements-mac.txt
+python tools/c5d.py --module mac setup
+python tools/c5d.py --module mac scope
+diff modules/mac/data/in-scope.csv build/mac/inventory/in-scope.csv
+diff modules/mac/data/mac-queue.csv build/mac/inventory/mac-queue.csv
+```
+
+`build/mac/inventory/scope-audit.csv` also lists the excluded and unreviewed
+entries for local investigation. The generator checks the whole-file SHA-256.
+The published snapshot was generated with LIEF 0.17.6 and Capstone 5.0.9.
+Scope updates can publish the two reviewed metadata CSVs under `modules/mac/data/`.
+Keep the executable, game bytes, disassembly and local analysis dumps out of Git.
+
 ## Function coordination
 
 Mac tooling changes go through GitHub pull requests. Local setup runs without an account.
@@ -66,20 +110,37 @@ a verified match still require Mac tooling under development.
 
 ### Importing a Mac queue
 
-After deploying the server changes, a maintainer can import a reviewed CSV of Mac
-function metadata. From the deployed checkout with `C5D_DB` pointing at the service
-database, preview the import and then apply it.
+After this data revision is deployed, the maintainer can import the
+[reservation queue](data/mac-queue.csv) from the checkout on the production host.
+The import file contains **802** in-scope functions with measured contiguous
+bodies. The generator follows direct branches within the recorded extent and
+omits trailing alignment NOPs. The other **561** entries stay in the inventory
+pending size review.
+
+Run these commands on the site host using the working directory, service user
+and database configured for civ5decomp.com. The paths below match the supplied
+systemd unit.
 
 ```sh
-python3 server/manage.py import --module mac --queue /path/to/queue.csv --dry-run
-python3 server/manage.py import --module mac --queue /path/to/queue.csv
+cd /opt/civ5-decomp
+sudo -u c5d env C5D_DB=/var/lib/c5d/c5d.sqlite python3 server/manage.py import --module mac --queue modules/mac/data/mac-queue.csv --dry-run
+sudo -u c5d env C5D_DB=/var/lib/c5d/c5d.sqlite python3 server/manage.py import --module mac --queue modules/mac/data/mac-queue.csv
 ```
 
 The importer reads `entry,size,name,conv,depth,cluster,pending_callees`. Addresses
 use hexadecimal virtual addresses from the pinned Steam executable on disk.
-`pending_callees` of zero marks a function ready to claim. The first import adds
-the Mac module to the current dashboard. Re-importing refreshes queue metadata and
-preserves active claims. The Mac queue generator is a follow-up.
+`pending_callees` is zero for **232** measured bodies with no calls or outgoing
+branches. A blank value means dependencies still need review. Their addresses
+can be requested explicitly, while `remote claim --n 1` selects ready work.
+Depth zero and singleton clusters are the starting values until a Mac call graph
+is available. Readiness describes dependencies. Compiler support and verified
+match status are tracked separately. Apply reviewed match results from merged
+source when available to avoid reissuing completed work.
+
+Once import succeeds, check that `modules.mac` appears in the current
+[public dashboard data](https://civ5decomp.com/api/stats). Contributors can
+then reserve through their own accounts. Re-importing refreshes queue metadata
+and preserves active claims and existing match status.
 
 ## Getting it without a Mac
 
@@ -92,8 +153,8 @@ login <user>
 app_update 8930 validate
 ```
 
-Use a folder of its own outside the repo. Never commit the binary or anything derived
-from it.
+Keep the game installation outside the repo. Only scoped function metadata belongs
+in the shared inventory.
 
 ## Headers
 
