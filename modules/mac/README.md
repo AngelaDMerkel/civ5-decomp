@@ -43,8 +43,7 @@ python3 tools/c5d.py --module mac setup --game "/Volumes/Games/steamapps/common/
 
 A different hash produces a failed check and shows both digests. Verify the game
 files in Steam and rerun setup.
-The compiler and SDK in the table above identify Aspyr's original build. Function
-analysis, compilation and byte matching for this module are future work.
+The compiler and SDK in the table above identify Aspyr's original build.
 
 ## Which functions are in scope?
 
@@ -105,8 +104,55 @@ python3 tools/c5d.py --module mac remote status
 
 The claim prints an unslid virtual address and a worker ID. To give it back, run
 `python3 tools/c5d.py --module mac remote release <address>` with the printed address.
-Mac claims reserve work on the server. Generating a local task bundle and reporting
-a verified match still require Mac tooling under development.
+Mac claims reserve work on the server. The matcher currently supports measured,
+call-free functions identified by an export or a reviewed SDK virtual-table slot.
+
+### Match and report a Mac function
+
+Activate the Python environment above and install the matching compiler once per
+checkout. The installer checks LLVM's archive digest and extracts the Intel
+compiler and libc++ headers under the git-ignored build directory. Running this
+Intel compiler on Apple silicon requires Rosetta. Xcode Command Line Tools
+supply the macOS SDK.
+
+```sh
+bash .github/ci/mac_compiler.sh build/mac/llvm-7.0.0
+```
+
+Use the address returned by your reservation. Write the method under
+`modules/mac/src/auto/`, put its Mac linkage name and address in the paired
+`symbols/auto/` file, and record any referenced game symbols there too.
+
+```sh
+python tools/c5d.py --module mac --worker w1 match --addr <address> -v
+python tools/c5d.py --module mac --worker w1 remote report <address> --model <model> --tries <attempts>
+```
+
+The checked profile uses stock LLVM 7.0.0, its libc++ headers, the x86-64
+macOS 10.11.6 target, `-O3 -march=nehalem -fno-omit-frame-pointer`. It reproduced
+the submitted functions using a single configuration. Partial class declarations
+describe the members used by those functions. The SDK slot and exact linkage
+name identify a stripped method; return types also need ABI review.
+
+Local comparison checks the complete body against the pinned executable. The
+matcher resolves supported RIP-relative references to mapped original symbols.
+Compiler-generated 16-byte constants must match a unique original literal at its
+referenced address. Unsupported relocations fail verification.
+
+After adding source, generate the reference hashes from your own verified game.
+Reviewers with the game can repeat the first two commands independently.
+
+```sh
+python tools/c5d.py --module mac match
+python tools/c5d.py --module mac fingerprint
+python tools/c5d.py --module mac match --fingerprints --status-out build/mac/status.csv
+```
+
+The Mac verification workflow recompiles the C++ and compares it with
+`data/mac-body-hashes.csv` on PRs. On upstream `main`, a successful build
+submits the status CSV to the claim service using the repository's existing
+`C5D_ADMIN_TOKEN`. The dashboard shows contributor reports as pending until
+that verification runs.
 
 ### Importing a Mac queue
 
